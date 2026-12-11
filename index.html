@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#C00000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>F20 Field Capture Pro - TELECOM JAD</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+  <style>
+    :root {
+      --red: #C00000;
+      --red-dark: #900000;
+      --bg: #F3F4F6;
+      --card: #FFFFFF;
+      --border: #D1D5DB;
+      --text: #111827;
+      --muted: #6B7280;
+      --green: #15803D;
+      --blue: #1D4ED8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 76px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--red);
+      color: #FFF;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    header .sub {
+      font-size: 11px;
+      opacity: 0.9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+    .btn-top {
+      background: #FFF;
+      color: var(--red);
+      border: none;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tabs {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: #FFF;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 62px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      color: var(--red);
+      border-top: 3px solid var(--red);
+      background: #FEF2F2;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--red);
+      text-transform: uppercase;
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+    input[type="text"], input[type="email"], input[type="date"], input[type="time"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #FFF;
+      color: var(--text);
+      font-family: inherit;
+    }
+    input:disabled {
+      background: #F1F5F9;
+      color: #475569;
+      font-weight: 600;
+    }
+    textarea { resize: vertical; min-height: 68px; }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #1E293B;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--red);
+      color: #FFF;
+      border-color: var(--red);
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-red { background: var(--red); color: #FFF; }
+    .btn-dark { background: #1F2937; color: #FFF; }
+    .btn-green { background: var(--green); color: #FFF; }
+    .btn-blue { background: var(--blue); color: #FFF; }
+    .btn-outline { background: #FFF; color: #1F2937; border: 1px solid #CBD5E1; }
+    .btn-sm { padding: 6px 9px; font-size: 11px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: #FEE2E2;
+      color: var(--red);
+    }
+    .badge-green { background: #DCFCE7; color: var(--green); }
+    .dyn-item {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .dyn-num {
+      min-width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--red);
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .subfolder-box {
+      border: 1px solid #E5E7EB;
+      background: #F9FAFB;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    .subfolder-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .photo-card {
+      background: #FFF;
+      border: 1px solid #D1D5DB;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .photo-card img {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      background: #111;
+    }
+    .photo-body {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #374151;
+    }
+    /* F20 Preview Sheet */
+    .preview-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      background: #1F2937;
+      color: #FFF;
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .sheet-viewport {
+      overflow: auto;
+      background: #525659;
+      padding: 12px;
+      border-radius: 10px;
+      max-height: 75vh;
+    }
+    .f20-sheet {
+      width: 790px;
+      background: #FFF;
+      color: #000;
+      margin: 0 auto;
+      padding: 10px;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 9px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+      transform-origin: top left;
+    }
+    .f20-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .f20-table td, .f20-table th {
+      border: 1px solid #000;
+      padding: 3px 5px;
+      vertical-align: middle;
+      word-wrap: break-word;
+    }
+    .sec-gray {
+      background: #D9D9D9;
+      font-weight: 800;
+      font-size: 9.5px;
+      text-align: left;
+    }
+    .lbl-red {
+      background: #C00000;
+      color: #FFF;
+      font-weight: 700;
+      font-size: 8.5px;
+    }
+    .photo-slot {
+      height: 175px;
+      text-align: center;
+      vertical-align: middle;
+      background: #FAFAFA;
+      padding: 2px;
+    }
+    .photo-slot img {
+      max-width: 100%;
+      max-height: 170px;
+      object-fit: contain;
+    }
+    .pair-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+      align-items: center;
+      justify-items: center;
+    }
+    .pair-wrap img {
+      max-height: 165px;
+      width: 100%;
+      object-fit: cover;
+    }
+    @media print {
+      header, .tabs, .no-print, .preview-toolbar { display: none !important; }
+      body { background: #FFF; padding: 0; }
+      .container { max-width: 100%; padding: 0; }
+      .sheet-viewport { overflow: visible; background: #FFF; padding: 0; max-height: none; }
+      .f20-sheet { box-shadow: none; width: 100%; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="no-print">
+  <div>
+    <h1>F20 CAPTURE PRO</h1>
+    <div class="sub" id="hdrPartida">SUMINISTRO E INSTALACIÓN DE ATERRAMIENTO</div>
+  </div>
+  <button class="btn-top" onclick="switchTab('tabExport')">Vista Previa F20</button>
+</header>
+
+<div class="container">
+
+  <!-- PESTAÑA 1: DATOS F20 -->
+  <div id="tabDatos" class="tab-panel">
+
+    <div class="card">
+      <div class="card-title">
+        <span>Actividad / Partida Principal</span>
+        <button class="btn btn-red btn-sm" onclick="applyPresetTemplate()">Aplicar Plantilla de Esta Partida</button>
+      </div>
+      <div class="chips" id="presetChips">
+        <button class="chip active" data-preset="ATERRAMIENTO" onclick="selectPreset('ATERRAMIENTO')">Aterramiento</button>
+        <button class="chip" data-preset="LIMPIEZA" onclick="selectPreset('LIMPIEZA')">Limpieza</button>
+        <button class="chip" data-preset="INSTALACION" onclick="selectPreset('INSTALACION')">Instalación</button>
+        <button class="chip" data-preset="REPARACION" onclick="selectPreset('REPARACION')">Reparación</button>
+        <button class="chip" data-preset="PERSONALIZADA" onclick="selectPreset('PERSONALIZADA')">Personalizada</button>
+      </div>
+      <input type="text" id="partidaPrincipal" value="SUMINISTRO E INSTALACIÓN DE ATERRAMIENTO (CABLE DE BAJADA, ATERRAMIENTOS, BARRAS)" oninput="onDataChange()" />
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>I.- Información del Sitio</span>
+        <button class="btn btn-blue btn-sm" onclick="captureGPS()">Obtener GPS Automático</button>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Nombre del Sitio</label>
+          <input type="text" id="nombreSitio" placeholder="EJ. NUEVO CHATO GRANDE" oninput="onDataChange()" />
+        </div>
+        <div>
+          <label>Código Siterra</label>
+          <input type="text" id="codigoSiterra" placeholder="EJ. PE-PIU-5068" oninput="onDataChange()" />
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <label>Dirección y Coordenadas</label>
+          <input type="text" id="direccion" placeholder="DIRECCIÓN + COORDENADAS GPS" oninput="onDataChange()" />
+        </div>
+        <div>
+          <label>Distrito</label>
+          <input type="text" id="distrito" placeholder="DISTRITO" oninput="onDataChange()" />
+        </div>
+        <div>
+          <label>Provincia</label>
+          <input type="text" id="provincia" placeholder="PROVINCIA" oninput="onDataChange()" />
+        </div>
+        <div>
+          <label>Departamento</label>
+          <input type="text" id="departamento" placeholder="DEPARTAMENTO" oninput="onDataChange()" />
+        </div>
+        <div>
+          <label>Tipo de Torre</label>
+          <select id="tipoTorre" onchange="onDataChange()">
+            <option value="AUTOSOPORTADA">AUTOSOPORTADA</option>
+            <option value="VENTADA / RIENDADA">VENTADA / RIENDADA</option>
+            <option value="MONOPOLO">MONOPOLO</option>
+            <option value="MASTIL / ROOFTOP">MASTIL / ROOFTOP</option>
+            <option value="POSTE">POSTE</option>
+          </select>
+        </div>
+        <div>
+          <label>Altura Torre</label>
+          <input type="text" id="alturaTorre" value="30.00 M" oninput="onDataChange()" />
+        </div>
+        <div>
+          <label>Tipo de Sitio</label>
+          <select id="tipoSitio" onchange="onDataChange()">
+            <option value="GREENFIELD">GREENFIELD</option>
+            <option value="ROOFTOP">ROOFTOP</option>
+            <option value="INDOOR">INDOOR</option>
+            <option value="RURAL">RURAL</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>II.- Datos del Contratista / Proveedor</span>
+        <span class="badge" id="badgeContratista">PLANTILLA FIJA</span>
+      </div>
+      <div class="chk-row" style="margin-bottom:10px; justify-content:space-between; flex-wrap:wrap;">
+        <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+          <input type="checkbox" id="chkEditContratista" onchange="toggleContratistaEdit()" />
+          Activar edición de datos del proveedor / contratista
+        </label>
+        <button class="btn btn-outline btn-sm" id="btnRestoreContratista" style="display:none;" onclick="restoreContratista()">Restaurar plantilla</button>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Datos del Colaborador</label>
+          <input type="text" id="colaborador" value="CHELIRETTI" disabled oninput="onDataChange()" />
+        </div>
+        <div>
+          <label>Correo del Colaborador</label>
+          <input type="email" id="correoColaborador" value="Anthony@cheliretti.com" disabled oninput="onDataChange()" />
+        </div>
+        <div>
+          <label>Contacto del Proveedor</label>
+          <input type="text" id="contactoProveedor" value="MICHELLE CARRERA" disabled oninput="onDataChange()" />
+        </div>
+        <div>
+          <label>Visita Realizada Por (Técnico)</label>
+          <input type="text" id="visitaRealizadaPor" value="ANTHONY ALVARO" disabled oninput="onDataChange()" />
+        </div>
+        <div>
+          <label>Celular / RPM</label>
+          <input type="text" id="celularRpm" value="904901085" disabled oninput="onDataChange()" />
+        </div>
+        <div>
+          <label>Empresa Ejecutora (Firma)</label>
+          <input type="text" id="empresaFirma" value="TELECOM JAD" disabled oninput="onDataChange()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>III y IV.- Ticket y Tiempo de Ejecución</span>
+        <span class="badge badge-green" id="syncTimeBadge">SYNC FOTOS: ACTIVO</span>
+      </div>
+      <div class="chk-row" style="margin-bottom:10px; justify-content:space-between; flex-wrap:wrap;">
+        <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+          <input type="checkbox" id="chkAutoSyncTime" checked onchange="syncDatesFromPhotos()" />
+          Sincronizar fechas y horas automáticamente con 1ra y última foto
+        </label>
+        <button class="btn btn-outline btn-sm" onclick="syncDatesFromPhotos(true)">Recalcular ahora</button>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Fecha Asignación Emergencia</label>
+          <input type="date" id="fechaAsignacion" onchange="onDataChange()" />
+        </div>
+        <div>
+          <label>N° Ticket Atención</label>
+          <input type="text" id="numTicket" placeholder="EJ. INC000012345" oninput="onDataChange()" />
+        </div>
+        <div>
+          <label>Hora Apertura Ticket (1ra Foto)</label>
+          <input type="time" id="horaApertura" value="08:00" onchange="onDataChange()" />
+        </div>
+        <div>
+          <label>Hora Cierre Ticket (Última Foto)</label>
+          <input type="time" id="horaCierre" value="17:30" onchange="onDataChange()" />
+        </div>
+        <div>
+          <label>Fecha Inicio de Trabajos (1ra Foto)</label>
+          <input type="date" id="fechaInicio" onchange="calcDaysManual()" />
+        </div>
+        <div>
+          <label>Fecha Término de Trabajos (Última Foto)</label>
+          <input type="date" id="fechaTermino" onchange="calcDaysManual()" />
+        </div>
+        <div>
+          <label>Tiempo de Ejecución (Días)</label>
+          <input type="number" id="diasEjecucion" value="1" min="1" onchange="onDataChange()" />
+        </div>
+        <div>
+          <label>Duración Calculada en Campo</label>
+          <input type="text" id="duracionHoras" value="SIN FOTOS AÚN" disabled />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>V1.1.- Antecedentes (Crea Subcarpetas Bloque 4 - Antes)</span>
+        <button class="btn btn-red btn-sm" onclick="addAntecedente()">+ Añadir Antecedente</button>
+      </div>
+      <div id="antecedentesList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>V1.2.- Solución y Acciones Ejecutadas (Crea Subcarpetas Bloque 6: Proceso + Después)</span>
+        <button class="btn btn-green btn-sm" onclick="addTrabajo()">+ Añadir Trabajo</button>
+      </div>
+      <div id="trabajosList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>V1.3.- Inspección Interna y Seguridad</span></div>
+      <textarea id="v1Inspeccion" oninput="onDataChange()">SE VERIFICA CONTINUIDAD ELÉCTRICA, AJUSTE MECÁNICO DE CONEXIONES, ORDEN Y LIMPIEZA DEL ÁREA INTERVENIDA SIN NOVEDADES EN EQUIPOS EXISTENTES.</textarea>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>V2.- Acciones Preventivas Futuras</span></div>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <input type="text" id="v2_1" value="REALIZAR INSPECCIÓN SEMESTRAL DE CONEXIONES, BORNES Y SOLDADURAS EXOTÉRMICAS PARA PREVENIR SULFATACIÓN." oninput="onDataChange()" />
+        <input type="text" id="v2_2" value="EFECTUAR MEDICIÓN PERIÓDICA DE RESISTENCIA DE PUESTA A TIERRA CON TELURÓMETRO CALIBRADO." oninput="onDataChange()" />
+        <input type="text" id="v2_3" value="MANTENER DESPEJADO Y LIBRE DE MALEZA EL PERÍMETRO DE POZOS Y BARRAS EQUIPOTENCIALES." oninput="onDataChange()" />
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PESTAÑA 2: CAPTURA FOTOGRÁFICA EN 7 BLOQUES CON SUBCARPETAS -->
+  <div id="tabFotos" class="tab-panel">
+    <div id="blocksContainer"></div>
+  </div>
+
+  <!-- PESTAÑA 3: VISTA PREVIA F20 Y EXPORTACIÓN -->
+  <div id="tabExport" class="tab-panel active">
+    <div class="card no-print">
+      <div class="card-title">
+        <span>Generación de Entregables F20</span>
+        <span class="badge" id="totalPhotosBadge">0 FOTOS</span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button class="btn btn-red" onclick="exportZipPackage()">Descargar .ZIP Completo (Excel + Carpetas)</button>
+        <button class="btn btn-green" onclick="exportExcelOnly()">Descargar Solo Excel (.XLSX)</button>
+        <button class="btn btn-dark" onclick="window.print()">Imprimir / Guardar PDF</button>
+      </div>
+      <div id="exportStatus" style="margin-top:8px; font-size:12px; font-weight:700; color:var(--blue);"></div>
+    </div>
+
+    <div class="preview-toolbar no-print">
+      <span style="font-size:12px; font-weight:800;">VISTA PREVIA HOJA EXCEL F20</span>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="btn btn-outline btn-sm" onclick="changeZoom(-0.1)">-</button>
+        <span id="zoomLabel" style="font-size:11px; font-weight:700;">100%</span>
+        <button class="btn btn-outline btn-sm" onclick="changeZoom(0.1)">+</button>
+        <button class="btn btn-blue btn-sm" onclick="fitPreviewToScreen()">Ajustar</button>
+      </div>
+    </div>
+
+    <div class="sheet-viewport" id="sheetViewport">
+      <div class="f20-sheet" id="f20Sheet"></div>
+    </div>
+  </div>
+
+</div>
+
+<nav class="tabs no-print">
+  <button class="tab-btn" id="navDatos" onclick="switchTab('tabDatos')">
+    <span>1. Datos F20</span>
+  </button>
+  <button class="tab-btn" id="navFotos" onclick="switchTab('tabFotos')">
+    <span>2. Fotos (<span id="navPhotoCount">0</span>)</span>
+  </button>
+  <button class="tab-btn active" id="navExport" onclick="switchTab('tabExport')">
+    <span>3. Vista y .ZIP</span>
+  </button>
+</nav>
+
+<script>
+  const LOGO_F20 = "data:image/png;base64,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";
+
+  const DEFAULT_CONTRATISTA = {
+    colaborador: "CHELIRETTI",
+    correoColaborador: "Anthony@cheliretti.com",
+    contactoProveedor: "MICHELLE CARRERA",
+    visitaRealizadaPor: "ANTHONY ALVARO",
+    celularRpm: "904901085",
+    empresaFirma: "TELECOM JAD"
+  };
+
+  const PRESETS = {
+    ATERRAMIENTO: {
+      titulo: "SUMINISTRO E INSTALACIÓN DE ATERRAMIENTO (CABLE DE BAJADA, ATERRAMIENTOS, BARRAS)",
+      antecedentes: [
+        "CABLE DE BAJADA DE PUESTA A TIERRA DETERIORADO / SULFATADO EN ESTRUCTURA",
+        "AUSENCIA DE BARRA EQUIPOTENCIAL Y CONEXIONES DE ATERRAMIENTO EN RECORRIDO"
+      ],
+      trabajos: [
+        "TENDIDO Y FIJACIÓN DE CABLE DE BAJADA DE COBRE DESNUDO EN TORRE",
+        "INSTALACIÓN DE BARRA EQUIPOTENCIAL DE COBRE Y CONEXIONES DE ATERRAMIENTO"
+      ],
+      v2: [
+        "REALIZAR INSPECCIÓN SEMESTRAL DE CONEXIONES, BORNES Y SOLDADURAS EXOTÉRMICAS PARA PREVENIR SULFATACIÓN.",
+        "EFECTUAR MEDICIÓN PERIÓDICA DE RESISTENCIA DE PUESTA A TIERRA CON TELURÓMETRO CALIBRADO.",
+        "MANTENER DESPEJADO Y LIBRE DE MALEZA EL PERÍMETRO DE POZOS Y BARRAS EQUIPOTENCIALES."
+      ]
+    },
+    LIMPIEZA: {
+      titulo: "LIMPIEZA GENERAL, DESBROCE Y MANTENIMIENTO PREVENTIVO DE ESTACIÓN",
+      antecedentes: [
+        "PRESENCIA DE MALEZA ALTA Y RESIDUOS EN EL PERÍMETRO INTERNO Y EXTERNO DEL SITE",
+        "ACUMULACIÓN DE POLVO Y SUCIEDAD EN GABINETES, CANALETAS Y ÁREA DE EQUIPOS"
+      ],
+      trabajos: [
+        "DESBROCE DE MALEZA, PODA Y ERRADICACIÓN DE VEGETACIÓN EN PERÍMETRO DEL SITE",
+        "LIMPIEZA GENERAL, BARRIDO Y RETIRO DE RESIDUOS SÓLIDOS DE LA ESTACIÓN"
+      ],
+      v2: [
+        "PROGRAMAR DESBROCE PREVENTIVO TRIMESTRAL PARA EVITAR RIESGO DE INCENDIO Y PLAGAS.",
+        "MANTENER LIMPIOS LOS DRENAJES PLUVIALES Y ACCESOS A CASETA DE EQUIPOS.",
+        "VERIFICAR SELLADO DE GABINETES PARA EVITAR INGRESO DE POLVO Y HUMEDAD."
+      ]
+    },
+    INSTALACION: {
+      titulo: "SUMINISTRO E INSTALACIÓN DE EQUIPAMIENTO Y ESTRUCTURAS DE TELECOMUNICACIONES",
+      antecedentes: [
+        "ÁREA ASIGNADA SIN EQUIPAMIENTO / SOPORTERÍA INSTALADA SEGÚN INGENIERÍA",
+        "RUTA DE CABLEADO Y PUNTOS DE ANCLAJE PENDIENTES DE HABILITACIÓN"
+      ],
+      trabajos: [
+        "MONTAJE Y ANCLAJE DE ESTRUCTURA / SOPORTERÍA METÁLICA EN ESTACIÓN",
+        "INSTALACIÓN DE EQUIPAMIENTO, CABLEADO Y CONEXIONADO SEGÚN PLANO"
+      ],
+      v2: [
+        "VERIFICAR TORQUEO DE PERNOS DE ANCLAJE Y ESTRUCTURAS EN CADA VISITA PREVENTIVA.",
+        "INSPECCIONAR SELLADO DE PASAMUROS Y CONECTORES EXPUESTOS A INTEMPERIE.",
+        "ACTUALIZAR INVENTARIO DE EQUIPOS Y ROTULADO DE CIRCUITOS EN TABLERO."
+      ]
+    },
+    REPARACION: {
+      titulo: "REPARACIÓN Y MANTENIMIENTO CORRECTIVO DE INFRAESTRUCTURA EN ESTACIÓN",
+      antecedentes: [
+        "ELEMENTO DE INFRAESTRUCTURA CON DAÑO MECÁNICO / CORROSIÓN DETECTADO EN INSPECCIÓN",
+        "COMPONENTE AFECTADO CON RIESGO OPERATIVO QUE REQUIERE INTERVENCIÓN CORRECTIVA"
+      ],
+      trabajos: [
+        "DESMONTAJE DE ELEMENTO AVERIADO Y PREPARACIÓN DE SUPERFICIE DE TRABAJO",
+        "REPARACIÓN, REFORZAMIENTO Y APLICACIÓN DE PROTECCIÓN ANTICORROSIVA"
+      ],
+      v2: [
+        "MONITOREAR EL ESTADO DE LA REPARACIÓN DURANTE LOS PRÓXIMOS MANTENIMIENTOS.",
+        "APLICAR PINTURA ANTICORROSIVA EN PUNTOS EXPUESTOS A AMBIENTE SALINO O HÚMEDO.",
+        "REPORTAR DE INMEDIATO CUALQUIER FISURA O DESGASTE EN ELEMENTOS DE SEGURIDAD."
+      ]
+    },
+    PERSONALIZADA: {
+      titulo: "",
+      antecedentes: ["ESTADO INICIAL ENCONTRADO EN ESTACIÓN PREVIO A LA INTERVENCIÓN"],
+      trabajos: ["EJECUCIÓN DE ACTIVIDAD TÉCNICA EN ESTACIÓN"],
+      v2: [
+        "REALIZAR INSPECCIÓN PERIÓDICA DEL ÁREA INTERVENIDA.",
+        "MANTENER CONDICIONES DE ORDEN, LIMPIEZA Y SEGURIDAD EN EL SITE.",
+        "REGISTRAR MEDICIONES Y PARÁMETROS OPERATIVOS EN PRÓXIMA VISITA."
+      ]
+    }
+  };
+
+  const FIXED_BLOCKS = [
+    { id: "01_TRANSPORTE", code: "01", title: "BLOQUE 1 — TRANSPORTE DE PERSONAL, HERRAMIENTAS Y MATERIALES", defaultPartida: "TRASLADO DE PERSONAL TÉCNICO, EPP Y HERRAMIENTAS HACIA LA ESTACIÓN" },
+    { id: "02_PANORAMICA", code: "02", title: "BLOQUE 2 — FOTO PANORÁMICA DEL SITE", defaultPartida: "VISTA PANORÁMICA GENERAL DE LA ESTACIÓN Y ESTRUCTURA" },
+    { id: "03_SITE_GENERAL", code: "03", title: "BLOQUE 3 — FOTOS SITE GENERAL", defaultPartida: "VISTA INTERNA DEL SITE, ACCESOS Y RECORRIDO DE RUTAS" },
+    { id: "05_EQUIPOS_MAT", code: "05", title: "BLOQUE 5 — EQUIPOS Y MATERIALES USADOS", defaultPartida: "EQUIPOS, HERRAMIENTAS Y MATERIALES UTILIZADOS EN LA INTERVENCIÓN" },
+    { id: "07_FINALES", code: "07", title: "BLOQUE 7 — FOTOS FINALES PANORÁMICAS", defaultPartida: "VISTA PANORÁMICA FINAL DEL SITIO LIMPIO Y SEGURO TRAS INTERVENCIÓN" }
+  ];
+
+  let state = {
+    preset: "ATERRAMIENTO",
+    antecedentes: [...PRESETS.ATERRAMIENTO.antecedentes],
+    trabajos: [...PRESETS.ATERRAMIENTO.trabajos],
+    photos: [], // { id, blockKey, subIndex, phase, dataUrl, partida, pairWithNext, timestampMs, dateStr, timeStr }
+    gpsCoords: "",
+    zoom: 1
+  };
+
+  function todayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+
+  function initApp() {
+    const t = todayStr();
+    document.getElementById("fechaAsignacion").value = t;
+    document.getElementById("fechaInicio").value = t;
+    document.getElementById("fechaTermino").value = t;
+    renderAntecedentes();
+    renderTrabajos();
+    renderPhotoBlocks();
+    renderPreview();
+    setTimeout(fitPreviewToScreen, 150);
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(tabId).classList.add("active");
+    if (tabId === "tabDatos") document.getElementById("navDatos").classList.add("active");
+    if (tabId === "tabFotos") {
+      document.getElementById("navFotos").classList.add("active");
+      renderPhotoBlocks();
+    }
+    if (tabId === "tabExport") {
+      document.getElementById("navExport").classList.add("active");
+      renderPreview();
+      setTimeout(fitPreviewToScreen, 100);
+    }
+  }
+
+  function selectPreset(key) {
+    state.preset = key;
+    document.querySelectorAll("#presetChips .chip").forEach(c => {
+      c.classList.toggle("active", c.getAttribute("data-preset") === key);
+    });
+    const cfg = PRESETS[key];
+    document.getElementById("partidaPrincipal").value = cfg.titulo;
+    onDataChange();
+  }
+
+  function applyPresetTemplate() {
+    const cfg = PRESETS[state.preset] || PRESETS.ATERRAMIENTO;
+    if (cfg.titulo) document.getElementById("partidaPrincipal").value = cfg.titulo;
+    state.antecedentes = [...cfg.antecedentes];
+    state.trabajos = [...cfg.trabajos];
+    document.getElementById("v2_1").value = cfg.v2[0] || "";
+    document.getElementById("v2_2").value = cfg.v2[1] || "";
+    document.getElementById("v2_3").value = cfg.v2[2] || "";
+    renderAntecedentes();
+    renderTrabajos();
+    renderPhotoBlocks();
+    renderPreview();
+  }
+
+  function toggleContratistaEdit() {
+    const enabled = document.getElementById("chkEditContratista").checked;
+    const ids = ["colaborador", "correoColaborador", "contactoProveedor", "visitaRealizadaPor", "celularRpm", "empresaFirma"];
+    ids.forEach(id => { document.getElementById(id).disabled = !enabled; });
+    document.getElementById("btnRestoreContratista").style.display = enabled ? "inline-flex" : "none";
+    const badge = document.getElementById("badgeContratista");
+    badge.textContent = enabled ? "EDICIÓN ACTIVA" : "PLANTILLA FIJA";
+    badge.className = enabled ? "badge badge-green" : "badge";
+  }
+
+  function restoreContratista() {
+    document.getElementById("colaborador").value = DEFAULT_CONTRATISTA.colaborador;
+    document.getElementById("correoColaborador").value = DEFAULT_CONTRATISTA.correoColaborador;
+    document.getElementById("contactoProveedor").value = DEFAULT_CONTRATISTA.contactoProveedor;
+    document.getElementById("visitaRealizadaPor").value = DEFAULT_CONTRATISTA.visitaRealizadaPor;
+    document.getElementById("celularRpm").value = DEFAULT_CONTRATISTA.celularRpm;
+    document.getElementById("empresaFirma").value = DEFAULT_CONTRATISTA.empresaFirma;
+    onDataChange();
+  }
+
+  function captureGPS() {
+    if (!navigator.geolocation) {
+      alert("GPS no disponible en este dispositivo.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(pos => {
+      const lat = pos.coords.latitude.toFixed(6);
+      const lon = pos.coords.longitude.toFixed(6);
+      state.gpsCoords = lat + ", " + lon;
+      const dirEl = document.getElementById("direccion");
+      if (!dirEl.value.trim()) {
+        dirEl.value = "COORD. " + state.gpsCoords;
+      } else if (!dirEl.value.includes("COORD.")) {
+        dirEl.value = dirEl.value.trim() + " (COORD. " + state.gpsCoords + ")";
+      }
+      onDataChange();
+    }, err => {
+      alert("No se pudo obtener ubicación GPS: " + err.message);
+    }, { enableHighAccuracy: true, timeout: 10000 });
+  }
+
+  function renderAntecedentes() {
+    const box = document.getElementById("antecedentesList");
+    box.innerHTML = "";
+    state.antecedentes.forEach((txt, idx) => {
+      const row = document.createElement("div");
+      row.className = "dyn-item";
+      row.innerHTML =
+        '<div class="dyn-num">' + (idx + 1) + '</div>' +
+        '<input type="text" value="' + escapeHtml(txt) + '" oninput="updateAntecedente(' + idx + ', this.value)" />' +
+        (state.antecedentes.length > 1 ? '<button class="btn btn-outline btn-sm" onclick="removeAntecedente(' + idx + ')">X</button>' : '');
+      box.appendChild(row);
+    });
+  }
+
+  function addAntecedente() {
+    state.antecedentes.push("NUEVO ANTECEDENTE / HALLAZGO ENCONTRADO " + (state.antecedentes.length + 1));
+    renderAntecedentes();
+    renderPhotoBlocks();
+    renderPreview();
+  }
+
+  function updateAntecedente(idx, val) {
+    state.antecedentes[idx] = val.toUpperCase();
+    state.photos.forEach(p => {
+      if (p.blockKey === "04_ANTES" && p.subIndex === idx && p.autoLinked) {
+        p.partida = "ANTES: " + state.antecedentes[idx];
+      }
+    });
+    renderPreview();
+  }
+
+  function removeAntecedente(idx) {
+    state.antecedentes.splice(idx, 1);
+    state.photos = state.photos.filter(p => !(p.blockKey === "04_ANTES" && p.subIndex === idx));
+    state.photos.forEach(p => {
+      if (p.blockKey === "04_ANTES" && p.subIndex > idx) p.subIndex -= 1;
+    });
+    renderAntecedentes();
+    renderPhotoBlocks();
+    renderPreview();
+  }
+
+  function renderTrabajos() {
+    const box = document.getElementById("trabajosList");
+    box.innerHTML = "";
+    state.trabajos.forEach((txt, idx) => {
+      const row = document.createElement("div");
+      row.className = "dyn-item";
+      row.innerHTML =
+        '<div class="dyn-num" style="background:var(--green);">' + (idx + 1) + '</div>' +
+        '<input type="text" value="' + escapeHtml(txt) + '" oninput="updateTrabajo(' + idx + ', this.value)" />' +
+        (state.trabajos.length > 1 ? '<button class="btn btn-outline btn-sm" onclick="removeTrabajo(' + idx + ')">X</button>' : '');
+      box.appendChild(row);
+    });
+  }
+
+  function addTrabajo() {
+    state.trabajos.push("NUEVA ACCIÓN / TRABAJO REALIZADO " + (state.trabajos.length + 1));
+    renderTrabajos();
+    renderPhotoBlocks();
+    renderPreview();
+  }
+
+  function updateTrabajo(idx, val) {
+    state.trabajos[idx] = val.toUpperCase();
+    state.photos.forEach(p => {
+      if (p.blockKey === "06_TRABAJOS" && p.subIndex === idx && p.autoLinked) {
+        const pref = p.phase === "PROCESO" ? "PROCESO: " : "DESPUÉS: ";
+        p.partida = pref + state.trabajos[idx];
+      }
+    });
+    renderPreview();
+  }
+
+  function removeTrabajo(idx) {
+    state.trabajos.splice(idx, 1);
+    state.photos = state.photos.filter(p => !(p.blockKey === "06_TRABAJOS" && p.subIndex === idx));
+    state.photos.forEach(p => {
+      if (p.blockKey === "06_TRABAJOS" && p.subIndex > idx) p.subIndex -= 1;
+    });
+    renderTrabajos();
+    renderPhotoBlocks();
+    renderPreview();
+  }
+
+  function renderPhotoBlocks() {
+    const container = document.getElementById("blocksContainer");
+    container.innerHTML = "";
+
+    // 1. Transporte, 2. Panorámica, 3. Site General
+    [FIXED_BLOCKS[0], FIXED_BLOCKS[1], FIXED_BLOCKS[2]].forEach(b => {
+      container.appendChild(createFixedBlockCard(b));
+    });
+
+    // 4. Bloque 4 - Antecedentes (Subcarpetas dinámicas)
+    const card4 = document.createElement("div");
+    card4.className = "card";
+    card4.innerHTML =
+      '<div class="card-title">' +
+        '<span>BLOQUE 4 — ANTES DE LA EJECUCIÓN (SUBCARPETAS POR ANTECEDENTE)</span>' +
+        '<button class="btn btn-red btn-sm" onclick="addAntecedente()">+ Subcarpeta Antecedente</button>' +
+      '</div>';
+
+    state.antecedentes.forEach((ant, idx) => {
+      const subPhotos = state.photos.filter(p => p.blockKey === "04_ANTES" && p.subIndex === idx);
+      const subBox = document.createElement("div");
+      subBox.className = "subfolder-box";
+      subBox.innerHTML =
+        '<div class="subfolder-header">' +
+          '<strong style="font-size:12px;">04.' + (idx + 1) + ' — ' + escapeHtml(ant || "ANTECEDENTE " + (idx + 1)) + '</strong>' +
+          '<label class="btn btn-red btn-sm" style="margin:0; cursor:pointer;">+ Subir / Tomar Foto' +
+            '<input type="file" accept="image/*" multiple style="display:none;" onchange="handleFileUpload(event, '04_ANTES', ' + idx + ', 'ANTES')" />' +
+          '</label>' +
+        '</div>' +
+        '<div class="photo-grid" id="grid_04_' + idx + '"></div>';
+      card4.appendChild(subBox);
+      const grid = subBox.querySelector("#grid_04_" + idx);
+      subPhotos.forEach(p => grid.appendChild(createPhotoCard(p)));
+    });
+    container.appendChild(card4);
+
+    // 5. Bloque 5 - Equipos y Materiales
+    container.appendChild(createFixedBlockCard(FIXED_BLOCKS[3]));
+
+    // 6. Bloque 6 - Trabajos Realizados (Subcarpetas con Proceso + Después)
+    const card6 = document.createElement("div");
+    card6.className = "card";
+    card6.innerHTML =
+      '<div class="card-title">' +
+        '<span>BLOQUE 6 — TRABAJOS REALIZADOS (1 CUADRO PROCESO + 1 CUADRO DESPUÉS)</span>' +
+        '<button class="btn btn-green btn-sm" onclick="addTrabajo()">+ Subcarpeta Trabajo</button>' +
+      '</div>';
+
+    state.trabajos.forEach((trab, idx) => {
+      const procPhotos = state.photos.filter(p => p.blockKey === "06_TRABAJOS" && p.subIndex === idx && p.phase === "PROCESO");
+      const despPhotos = state.photos.filter(p => p.blockKey === "06_TRABAJOS" && p.subIndex === idx && p.phase === "DESPUES");
+      const subBox = document.createElement("div");
+      subBox.className = "subfolder-box";
+      subBox.innerHTML =
+        '<div class="subfolder-header">' +
+          '<strong style="font-size:12px; color:var(--green);">06.' + (idx + 1) + ' — ' + escapeHtml(trab || "TRABAJO " + (idx + 1)) + '</strong>' +
+        '</div>' +
+        '<div class="grid-2">' +
+          '<div style="background:#FFF; border:1px dashed #9CA3AF; border-radius:8px; padding:8px;">' +
+            '<div class="subfolder-header">' +
+              '<span class="badge">1. PROCESO (IZQUIERDA)</span>' +
+              '<label class="btn btn-dark btn-sm" style="margin:0; cursor:pointer;">+ Foto Proceso' +
+                '<input type="file" accept="image/*" multiple style="display:none;" onchange="handleFileUpload(event, '06_TRABAJOS', ' + idx + ', 'PROCESO')" />' +
+              '</label>' +
+            '</div>' +
+            '<div class="photo-grid" id="grid_06_proc_' + idx + '"></div>' +
+          '</div>' +
+          '<div style="background:#FFF; border:1px dashed #15803D; border-radius:8px; padding:8px;">' +
+            '<div class="subfolder-header">' +
+              '<span class="badge badge-green">2. DESPUÉS (DERECHA)</span>' +
+              '<label class="btn btn-green btn-sm" style="margin:0; cursor:pointer;">+ Foto Después' +
+                '<input type="file" accept="image/*" multiple style="display:none;" onchange="handleFileUpload(event, '06_TRABAJOS', ' + idx + ', 'DESPUES')" />' +
+              '</label>' +
+            '</div>' +
+            '<div class="photo-grid" id="grid_06_desp_' + idx + '"></div>' +
+          '</div>' +
+        '</div>';
+      card6.appendChild(subBox);
+      const gProc = subBox.querySelector("#grid_06_proc_" + idx);
+      const gDesp = subBox.querySelector("#grid_06_desp_" + idx);
+      procPhotos.forEach(p => gProc.appendChild(createPhotoCard(p)));
+      despPhotos.forEach(p => gDesp.appendChild(createPhotoCard(p)));
+    });
+    container.appendChild(card6);
+
+    // 7. Bloque 7 - Finales Panorámicas
+    container.appendChild(createFixedBlockCard(FIXED_BLOCKS[4]));
+    updateCounters();
+  }
+
+  function createFixedBlockCard(b) {
+    const card = document.createElement("div");
+    card.className = "card";
+    const list = state.photos.filter(p => p.blockKey === b.id);
+    card.innerHTML =
+      '<div class="card-title">' +
+        '<span>' + b.title + '</span>' +
+        '<label class="btn btn-red btn-sm" style="margin:0; cursor:pointer;">+ Foto' +
+          '<input type="file" accept="image/*" multiple style="display:none;" onchange="handleFileUpload(event, '' + b.id + '', 0, 'GENERAL')" />' +
+        '</label>' +
+      '</div>' +
+      '<div class="photo-grid"></div>';
+    const grid = card.querySelector(".photo-grid");
+    list.forEach(p => grid.appendChild(createPhotoCard(p)));
+    return card;
+  }
+
+  function createPhotoCard(p) {
+    const div = document.createElement("div");
+    div.className = "photo-card";
+    div.innerHTML =
+      '<img src="' + p.dataUrl + '" alt="Foto F20" />' +
+      '<div class="photo-body">' +
+        '<div style="display:flex; justify-content:space-between; font-size:10px; color:#4B5563; font-weight:700;">' +
+          '<span>' + p.dateStr + ' ' + p.timeStr + '</span>' +
+          '<button class="btn btn-outline btn-sm" style="padding:2px 6px; color:#B91C1C;" onclick="deletePhoto('' + p.id + '')">Eliminar</button>' +
+        '</div>' +
+        '<input type="text" value="' + escapeHtml(p.partida) + '" oninput="updatePhotoPartida('' + p.id + '', this.value)" style="font-size:11px; padding:6px;" />' +
+        '<div style="display:flex; gap:4px;">' +
+          '<input type="date" value="' + p.dateStr + '" onchange="updatePhotoDateTime('' + p.id + '', this.value, null)" style="font-size:10px; padding:4px;" />' +
+          '<input type="time" value="' + p.timeStr + '" onchange="updatePhotoDateTime('' + p.id + '', null, this.value)" style="font-size:10px; padding:4px;" />' +
+        '</div>' +
+        '<label class="chk-row" style="margin:0; cursor:pointer;">' +
+          '<input type="checkbox" ' + (p.pairWithNext ? 'checked' : '') + ' onchange="togglePairPhoto('' + p.id + '', this.checked)" />' +
+          'Agrupar 2 fotos en mismo cuadro' +
+        '</label>' +
+      '</div>';
+    return div;
+  }
+
+  async function handleFileUpload(event, blockKey, subIndex, phase) {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+
+    for (const file of files) {
+      const ts = await extractPhotoTimestamp(file);
+      const d = new Date(ts);
+      const dateStr = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      const timeStr = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      const stampedUrl = await stampImageFile(file, dateStr + " " + timeStr);
+
+      let defaultPartida = "";
+      let autoLinked = false;
+      if (blockKey === "04_ANTES") {
+        defaultPartida = "ANTES: " + (state.antecedentes[subIndex] || "ESTADO INICIAL");
+        autoLinked = true;
+      } else if (blockKey === "06_TRABAJOS") {
+        const pref = phase === "PROCESO" ? "PROCESO: " : "DESPUÉS: ";
+        defaultPartida = pref + (state.trabajos[subIndex] || "EJECUCIÓN DE TRABAJO");
+        autoLinked = true;
+      } else {
+        const fb = FIXED_BLOCKS.find(x => x.id === blockKey);
+        defaultPartida = fb ? fb.defaultPartida : "EVIDENCIA FOTOGRÁFICA";
+      }
+
+      state.photos.push({
+        id: "ph_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        blockKey,
+        subIndex,
+        phase,
+        dataUrl: stampedUrl,
+        partida: defaultPartida,
+        autoLinked,
+        pairWithNext: false,
+        timestampMs: ts,
+        dateStr,
+        timeStr
+      });
+    }
+
+    event.target.value = "";
+    syncDatesFromPhotos();
+    renderPhotoBlocks();
+    renderPreview();
+  }
+
+  function extractPhotoTimestamp(file) {
+    return new Promise(resolve => {
+      const fallback = file.lastModified || Date.now();
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const view = new DataView(e.target.result);
+          if (view.getUint16(0, false) !== 0xFFD8) return resolve(fallback);
+          let offset = 2;
+          const len = view.byteLength;
+          while (offset + 4 <= len) {
+            const marker = view.getUint16(offset, false);
+            offset += 2;
+            if (marker === 0xFFE1) {
+              if (view.getUint32(offset + 2, false) !== 0x45786966) return resolve(fallback);
+              const tiffOffset = offset + 8;
+              const little = view.getUint16(tiffOffset, false) === 0x4949;
+              const ifdOffset = view.getUint32(tiffOffset + 4, little);
+              const entries = view.getUint16(tiffOffset + ifdOffset, little);
+              for (let i = 0; entries > i; i++) {
+                const ent = tiffOffset + ifdOffset + 2 + i * 12;
+                const tag = view.getUint16(ent, little);
+                if (tag === 0x0132 || tag === 0x9003) {
+                  const valOff = view.getUint32(ent + 8, little) + tiffOffset;
+                  let str = "";
+                  for (let c = 0; 19 > c; c++) {
+                    str += String.fromCharCode(view.getUint8(valOff + c));
+                  }
+                  const m = str.match(/(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
+                  if (m) {
+                    const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6]));
+                    if (!isNaN(dt.getTime())) return resolve(dt.getTime());
+                  }
+                }
+              }
+              return resolve(fallback);
+            } else if ((marker & 0xFF00) !== 0xFF00) {
+              break;
+            } else {
+              offset += view.getUint16(offset, false);
+            }
+          }
+        } catch (err) {}
+        resolve(fallback);
+      };
+      reader.onerror = () => resolve(fallback);
+      reader.readAsArrayBuffer(file.slice(0, 131072));
+    });
+  }
+
+  function stampImageFile(file, stampText) {
+    return new Promise(resolve => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = function() {
+        const maxW = 1280;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxW) {
+          h = Math.round(h * (maxW / w));
+          w = maxW;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const site = (document.getElementById("nombreSitio").value || "ESTACIÓN").toUpperCase();
+        const cod = (document.getElementById("codigoSiterra").value || "").toUpperCase();
+        const gps = state.gpsCoords ? "GPS: " + state.gpsCoords : "";
+        const line1 = stampText + (cod ? " | " + cod : "");
+        const line2 = site + (gps ? " | " + gps : "");
+
+        const pad = Math.max(10, Math.round(w * 0.015));
+        const fontSize = Math.max(14, Math.round(w * 0.022));
+        ctx.font = "bold " + fontSize + "px Arial, sans-serif";
+        const boxH = fontSize * 2.8;
+        ctx.fillStyle = "rgba(0, 0, 0, 0.58)";
+        ctx.fillRect(0, h - boxH, w, boxH);
+        ctx.fillStyle = "#FDE047";
+        ctx.textAlign = "right";
+        ctx.fillText(line1, w - pad, h - boxH + fontSize * 1.15);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillText(line2, w - pad, h - boxH + fontSize * 2.35);
+
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL("image/jpeg", 0.86));
+      };
+      img.src = url;
+    });
+  }
+
+  function deletePhoto(id) {
+    state.photos = state.photos.filter(p => p.id !== id);
+    syncDatesFromPhotos();
+    renderPhotoBlocks();
+    renderPreview();
+  }
+
+  function updatePhotoPartida(id, val) {
+    const p = state.photos.find(x => x.id === id);
+    if (p) {
+      p.partida = val.toUpperCase();
+      p.autoLinked = false;
+      renderPreview();
+    }
+  }
+
+  function updatePhotoDateTime(id, newDate, newTime) {
+    const p = state.photos.find(x => x.id === id);
+    if (!p) return;
+    if (newDate) p.dateStr = newDate;
+    if (newTime) p.timeStr = newTime;
+    const dt = new Date(p.dateStr + "T" + p.timeStr + ":00");
+    if (!isNaN(dt.getTime())) p.timestampMs = dt.getTime();
+    syncDatesFromPhotos();
+    renderPreview();
+  }
+
+  function togglePairPhoto(id, checked) {
+    const p = state.photos.find(x => x.id === id);
+    if (p) {
+      p.pairWithNext = checked;
+      renderPreview();
+    }
+  }
+
+  function syncDatesFromPhotos(force) {
+    const auto = document.getElementById("chkAutoSyncTime").checked;
+    if (!auto && !force) return;
+    if (!state.photos.length) {
+      document.getElementById("duracionHoras").value = "SIN FOTOS AÚN";
+      return;
+    }
+    const sorted = [...state.photos].sort((a, b) => a.timestampMs - b.timestampMs);
+    const first = sorted[0];
+    const last = sorted[sorted.length - 1];
+
+    document.getElementById("fechaAsignacion").value = first.dateStr;
+    document.getElementById("fechaInicio").value = first.dateStr;
+    document.getElementById("fechaTermino").value = last.dateStr;
+    document.getElementById("horaApertura").value = first.timeStr;
+    document.getElementById("horaCierre").value = last.timeStr;
+
+    const d1 = new Date(first.dateStr + "T00:00:00");
+    const d2 = new Date(last.dateStr + "T00:00:00");
+    const diffDays = Math.max(1, Math.round((d2 - d1) / 86400000) + 1);
+    document.getElementById("diasEjecucion").value = diffDays;
+
+    const diffMins = Math.max(0, Math.round((last.timestampMs - first.timestampMs) / 60000));
+    const hrs = Math.floor(diffMins / 60);
+    const mins = diffMins % 60;
+    document.getElementById("duracionHoras").value = diffDays + (diffDays === 1 ? " DÍA" : " DÍAS") + " (" + hrs + "h " + mins + "m)";
+    renderPreview();
+  }
+
+  function calcDaysManual() {
+    const v1 = document.getElementById("fechaInicio").value;
+    const v2 = document.getElementById("fechaTermino").value;
+    if (v1 && v2) {
+      const d1 = new Date(v1 + "T00:00:00");
+      const d2 = new Date(v2 + "T00:00:00");
+      const diffDays = Math.max(1, Math.round((d2 - d1) / 86400000) + 1);
+      document.getElementById("diasEjecucion").value = diffDays;
+    }
+    onDataChange();
+  }
+
+  function onDataChange() {
+    const p = document.getElementById("partidaPrincipal").value.trim() || "REPORTE TÉCNICO F20";
+    document.getElementById("hdrPartida").textContent = p;
+    renderPreview();
+  }
+
+  function updateCounters() {
+    const n = state.photos.length;
+    document.getElementById("navPhotoCount").textContent = n;
+    document.getElementById("totalPhotosBadge").textContent = n + (n === 1 ? " FOTO" : " FOTOS");
+  }
+
+  // Construye la secuencia ordenada de cuadros fotográficos
+  function buildOrderedFrames() {
+    const orderedPhotos = [];
+
+    // 1. Transporte, 2. Panorámica, 3. Site General
+    ["01_TRANSPORTE", "02_PANORAMICA", "03_SITE_GENERAL"].forEach(k => {
+      state.photos.filter(p => p.blockKey === k).forEach(p => orderedPhotos.push(p));
+    });
+
+    // 4. Antes por cada subcarpeta de antecedente
+    state.antecedentes.forEach((_, idx) => {
+      state.photos.filter(p => p.blockKey === "04_ANTES" && p.subIndex === idx).forEach(p => orderedPhotos.push(p));
+    });
+
+    // 5. Equipos y materiales
+    state.photos.filter(p => p.blockKey === "05_EQUIPOS_MAT").forEach(p => orderedPhotos.push(p));
+
+    // 6. Trabajos realizados: intercalando 1 cuadro de Proceso + 1 cuadro de Después por cada trabajo
+    const trabajoFrames = [];
+    state.trabajos.forEach((trab, idx) => {
+      const procs = groupPhotosIntoFrames(state.photos.filter(p => p.blockKey === "06_TRABAJOS" && p.subIndex === idx && p.phase === "PROCESO"));
+      const desps = groupPhotosIntoFrames(state.photos.filter(p => p.blockKey === "06_TRABAJOS" && p.subIndex === idx && p.phase === "DESPUES"));
+      const maxLen = Math.max(procs.length, desps.length);
+      for (let i = 0; maxLen > i; i++) {
+        if (procs[i]) trabajoFrames.push(procs[i]);
+        if (desps[i]) trabajoFrames.push(desps[i]);
+      }
+    });
+
+    // Agrupamos el resto de fotos antes de Bloque 6 y después de Bloque 6
+    const preFrames = groupPhotosIntoFrames(orderedPhotos);
+    const postPhotos = state.photos.filter(p => p.blockKey === "07_FINALES");
+    const postFrames = groupPhotosIntoFrames(postPhotos);
+
+    const allFrames = [...preFrames, ...trabajoFrames, ...postFrames];
+    allFrames.forEach((fr, idx) => {
+      const major = Math.floor(idx / 2) + 1;
+      const minor = (idx % 2) + 1;
+      fr.itemCode = major + "." + String(minor).padStart(2, "0");
+    });
+    return allFrames;
+  }
+
+  function groupPhotosIntoFrames(photoList) {
+    const frames = [];
+    let i = 0;
+    while (photoList.length > i) {
+      const curr = photoList[i];
+      if (curr.pairWithNext && photoList.length > i + 1) {
+        const next = photoList[i + 1];
+        frames.push({
+          photos: [curr, next],
+          partida: curr.partida
+        });
+        i += 2;
+      } else {
+        frames.push({
+          photos: [curr],
+          partida: curr.partida
+        });
+        i += 1;
+      }
+    }
+    return frames;
+  }
+
+  function fmtDateDDMMYYYY(iso) {
+    if (!iso) return "";
+    const parts = iso.split("-");
+    if (parts.length !== 3) return iso;
+    return parts[2] + "/" + parts[1] + "/" + parts[0];
+  }
+
+  function renderPreview() {
+    updateCounters();
+    const sheet = document.getElementById("f20Sheet");
+    const frames = buildOrderedFrames();
+
+    const v1AntText = state.antecedentes.map((a, i) => (i + 1) + ") " + a).join(" | ");
+    const v1TrabText = state.trabajos.map((t, i) => (i + 1) + ") " + t).join(" | ");
+
+    let photoRowsHtml = "";
+    if (!frames.length) {
+      photoRowsHtml =
+        '<tr>' +
+          '<td colspan="5" class="photo-slot" style="color:#6B7280;">[CUADRO 1.01 — SUBA FOTOS EN LA PESTAÑA 2]</td>' +
+          '<td style="width:14px;"></td>' +
+          '<td colspan="6" class="photo-slot" style="color:#6B7280;">[CUADRO 1.02 — SUBA FOTOS EN LA PESTAÑA 2]</td>' +
+        '</tr>' +
+        '<tr>' +
+          '<td style="background:#F2F2F2; font-weight:700; text-align:center;">ÍTEM</td>' +
+          '<td colspan="4" style="background:#F2F2F2; font-weight:700; text-align:center;">PARTIDA</td>' +
+          '<td></td>' +
+          '<td style="background:#F2F2F2; font-weight:700; text-align:center;">ÍTEM</td>' +
+          '<td colspan="5" style="background:#F2F2F2; font-weight:700; text-align:center;">PARTIDA</td>' +
+        '</tr>' +
+        '<tr>' +
+          '<td style="font-weight:700; text-align:center;">1.01</td>' +
+          '<td colspan="4" style="font-weight:700; text-align:center;">SIN FOTOGRAFÍAS REGISTRADAS AÚN</td>' +
+          '<td></td>' +
+          '<td style="font-weight:700; text-align:center;">1.02</td>' +
+          '<td colspan="5" style="font-weight:700; text-align:center;">SIN FOTOGRAFÍAS REGISTRADAS AÚN</td>' +
+        '</tr>';
+    } else {
+      for (let i = 0; frames.length > i; i += 2) {
+        const left = frames[i];
+        const right = frames[i + 1] || null;
+        photoRowsHtml +=
+          '<tr>' +
+            '<td colspan="5" class="photo-slot">' + renderFrameImgHtml(left) + '</td>' +
+            '<td style="width:14px;"></td>' +
+            '<td colspan="6" class="photo-slot">' + (right ? renderFrameImgHtml(right) : '') + '</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<td style="background:#F2F2F2; font-weight:700; text-align:center;">ÍTEM</td>' +
+            '<td colspan="4" style="background:#F2F2F2; font-weight:700; text-align:center;">PARTIDA</td>' +
+            '<td></td>' +
+            '<td style="background:#F2F2F2; font-weight:700; text-align:center;">ÍTEM</td>' +
+            '<td colspan="5" style="background:#F2F2F2; font-weight:700; text-align:center;">PARTIDA</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<td style="font-weight:800; text-align:center;">' + left.itemCode + '</td>' +
+            '<td colspan="4" style="font-weight:700; text-align:center;">' + escapeHtml(left.partida) + '</td>' +
+            '<td></td>' +
+            '<td style="font-weight:800; text-align:center;">' + (right ? right.itemCode : '') + '</td>' +
+            '<td colspan="5" style="font-weight:700; text-align:center;">' + (right ? escapeHtml(right.partida) : '') + '</td>' +
+          '</tr>' +
+          '<tr><td colspan="12" style="height:6px; border:none;"></td></tr>';
+      }
+    }
+
+    const logoHtml = LOGO_F20 ? '<img src="' + LOGO_F20 + '" style="max-height:36px;" />' : '<strong>LOGO</strong>';
+
+    sheet.innerHTML =
+      '<table class="f20-table">' +
+        '<tr><td colspan="12" style="font-size:7px; border:none; border-bottom:1px solid #000;">F20 Mant- Formato de Informe Final de MC</td></tr>' +
+        '<tr>' +
+          '<td colspan="3" style="text-align:center; height:42px;">' + logoHtml + '</td>' +
+          '<td colspan="9" style="text-align:center; font-size:15px; font-weight:800;">INFORME DE EVALUACION<br><span style="font-size:9px; color:#C00000;">' + escapeHtml(document.getElementById("partidaPrincipal").value) + '</span></td>' +
+        '</tr>' +
+        '<tr><td colspan="12" class="sec-gray">I.- INFORMACIÓN DEL SITIO:</td></tr>' +
+        '<tr>' +
+          '<td colspan="2" class="lbl-red">Nombre del Sitio:</td>' +
+          '<td colspan="6" style="text-align:center; font-weight:700;">' + escapeHtml(document.getElementById("nombreSitio").value) + '</td>' +
+          '<td class="lbl-red">Código Siterra:</td>' +
+          '<td colspan="3" style="font-weight:700;">' + escapeHtml(document.getElementById("codigoSiterra").value) + '</td>' +
+        '</tr>' +
+        '<tr>' +
+          '<td colspan="2" class="lbl-red">Dirección:</td>' +
+          '<td colspan="10">' + escapeHtml(document.getElementById("direccion").value) + '</td>' +
+        '</tr>' +
+        '<tr>' +
+          '<td colspan="2" class="lbl-red">Distrito:</td>' +
+          '<td colspan="2" style="text-align:center;">' + escapeHtml(document.getElementById("distrito").value) + '</td>' +
+          '<td colspan="2" class="lbl-red">Provincia:</td>' +
+          '<td colspan="2" style="text-align:center;">' + escapeHtml(document.getElementById("provincia").value) + '</td>' +
+          '<td class="lbl-red">Departamento</td>' +
+          '<td colspan="3" style="text-align:center;">' + escapeHtml(document.getElementById("departamento").value) + '</td>' +
+        '</tr>' +
+        '<tr>' +
+          '<td colspan="2" class="lbl-red">Tipo de Torre:</td>' +
+          '<td colspan="2" style="text-align:center;">' + escapeHtml(document.getElementById("tipoTorre").value) + '</td>' +
+          '<td colspan="2" class="lbl-red">Altura Torre</td>' +
+          '<td colspan="2" style="text-align:center;">' + escapeHtml(document.getElementById("alturaTorre").value) + '</td>' +
+          '<td class="lbl-red">TIPO DE SITIO:</td>' +
+          '<td colspan="3" style="text-align:center;">' + escapeHtml(document.getElementById("tipoSitio").value) + '</td>' +
+        '</tr>' +
+        '<tr><td colspan="12" class="sec-gray">II.- DATOS DEL CONTRATISTA:</td></tr>' +
+        '<tr>' +
+          '<td colspan="2" class="lbl-red">DATOS DEL COLABORADOR</td>' +
+          '<td colspan="2" style="text-align:center;">' + escapeHtml(document.getElementById("colaborador").value) + '</td>' +
+          '<td colspan="3" class="lbl-red">CONTACTO DEL PROVEEDOR</td>' +
+          '<td colspan="5">' + escapeHtml(document.getElementById("contactoProveedor").value) + '</td>' +
+        '</tr>' +
+        '<tr>' +
+          '<td colspan="2" class="lbl-red">CORREO DEL COLABORADOR</td>' +
+          '<td colspan="2">' + escapeHtml(document.getElementById("correoColaborador").value) + '</td>' +
+          '<td colspan="3" class="lbl-red">VISITA REALIZADA POR:</td>' +
+          '<td colspan="2" style="font-weight:700;">' + escapeHtml(document.getElementById("visitaRealizadaPor").value) + '</td>' +
+          '<td class="lbl-red">CELULAR / RPM</td>' +
+          '<td colspan="2">' + escapeHtml(document.getElementById("celularRpm").value) + '</td>' +
+        '</tr>' +
+        '<tr><td colspan="12" class="sec-gray">III.- DATOS DE LA EMERGENCIA</td></tr>' +
+        '<tr>' +
+          '<td colspan="3" class="lbl-red">Fecha de asignación de la Emergencia</td>' +
+          '<td style="font-weight:700;">' + fmtDateDDMMYYYY(document.getElementById("fechaAsignacion").value) + '</td>' +
+          '<td colspan="3" class="lbl-red">N° Ticket Atencion</td>' +
+          '<td>' + escapeHtml(document.getElementById("numTicket").value) + '</td>' +
+          '<td class="lbl-red">Hora Apertura Ticket</td>' +
+          '<td>' + escapeHtml(document.getElementById("horaApertura").value) + '</td>' +
+          '<td class="lbl-red">Hora Cierre Ticket</td>' +
+          '<td>' + escapeHtml(document.getElementById("horaCierre").value) + '</td>' +
+        '</tr>' +
+        '<tr><td colspan="12" class="sec-gray">IV.- TIEMPO DE EJECUCION</td></tr>' +
+        '<tr>' +
+          '<td colspan="3" class="lbl-red">Fecha de Inicio de Trabajos</td>' +
+          '<td style="font-weight:700;">' + fmtDateDDMMYYYY(document.getElementById("fechaInicio").value) + '</td>' +
+          '<td colspan="3" class="lbl-red">Fecha de Termino de Trabajos</td>' +
+          '<td style="font-weight:700;">' + fmtDateDDMMYYYY(document.getElementById("fechaTermino").value) + '</td>' +
+          '<td class="lbl-red">Tiempo de ejecución</td>' +
+          '<td colspan="2" style="text-align:center; font-weight:800;">' + escapeHtml(document.getElementById("diasEjecucion").value) + '</td>' +
+          '<td class="lbl-red">Dias</td>' +
+        '</tr>' +
+        '<tr><td colspan="12" class="sec-gray">V.- STATUS Y CUMPLIMIENTO DE ACTIVIDADES</td></tr>' +
+        '<tr>' +
+          '<td colspan="11" class="lbl-red">V1. ANTECEDENTES Y ACCIONES CORRECTIVAS: Breve descripción de lo encontrado (Histórico) y Breve descripción de la solución (acciones concretas realizadas)</td>' +
+          '<td class="lbl-red" style="text-align:center;">(*) (**)</td>' +
+        '</tr>' +
+        '<tr><td colspan="12"><strong>1. ANTECEDENTES (HISTÓRICO):</strong> ' + escapeHtml(v1AntText) + '</td></tr>' +
+        '<tr><td colspan="12"><strong>2. SOLUCIÓN Y ACCIONES CORRECTIVAS EJECUTADAS:</strong> ' + escapeHtml(v1TrabText) + '</td></tr>' +
+        '<tr><td colspan="12"><strong>3. INSPECCIÓN INTERNA Y SEGURIDAD:</strong> ' + escapeHtml(document.getElementById("v1Inspeccion").value) + '</td></tr>' +
+        '<tr><td colspan="12" class="lbl-red">V2. ACCIONES PREVENTIVAS FUTURAS ( Descripción de oportunidades de mejora y recomendaciones propuestas)</td></tr>' +
+        '<tr><td colspan="12"><strong>1.</strong> ' + escapeHtml(document.getElementById("v2_1").value) + '</td></tr>' +
+        '<tr><td colspan="12"><strong>2.</strong> ' + escapeHtml(document.getElementById("v2_2").value) + '</td></tr>' +
+        '<tr><td colspan="12"><strong>3.</strong> ' + escapeHtml(document.getElementById("v2_3").value) + '</td></tr>' +
+        '<tr><td colspan="12" style="font-size:7.5px;">(*) EN CASO DE ROBOS: NOMBRE DE INVOLUCRADOS, NOMBRE DEL QUE HIZO LA DENUNCIA , FOTOS POR DONDE INGRESARON</td></tr>' +
+        '<tr><td colspan="12" style="font-size:7.5px;">(**) EN CASO DE CAMBIO DE CERRADURA: FOTOS DE CARGOS Y CARGOS DE ENTREGA DE LLAVES A OPERADORES Y CENTRO DE CONTROL DE LLAVES (NOC-TU y CORFAMET)</td></tr>' +
+        '<tr><td colspan="12" class="sec-gray">VI.- INFORME FOTOGRAFICO (AGREGAR MAS FOTOS DE SER NECESARIO)</td></tr>' +
+        photoRowsHtml +
+        '<tr><td colspan="12" style="height:10px; border:none;"></td></tr>' +
+        '<tr>' +
+          '<td colspan="5" class="lbl-red" style="text-align:center;">ELABORADO POR (CONTRATISTA - ' + escapeHtml(document.getElementById("empresaFirma").value) + ')</td>' +
+          '<td style="border:none;"></td>' +
+          '<td colspan="6" class="lbl-red" style="text-align:center;">CONFORMIDAD / SUPERVISIÓN</td>' +
+        '</tr>' +
+        '<tr>' +
+          '<td colspan="5" style="height:55px; text-align:center; vertical-align:bottom; font-weight:700;">_________________________________________<br>' + escapeHtml(document.getElementById("visitaRealizadaPor").value) + '<br>' + escapeHtml(document.getElementById("empresaFirma").value) + '</td>' +
+          '<td style="border:none;"></td>' +
+          '<td colspan="6" style="height:55px; text-align:center; vertical-align:bottom; font-weight:700;">_________________________________________<br>SUPERVISOR / CLIENTE<br>FIRMA Y SELLO</td>' +
+        '</tr>' +
+      '</table>';
+  }
+
+  function renderFrameImgHtml(fr) {
+    if (fr.photos.length === 2) {
+      return '<div class="pair-wrap"><img src="' + fr.photos[0].dataUrl + '" /><img src="' + fr.photos[1].dataUrl + '" /></div>';
+    }
+    return '<img src="' + fr.photos[0].dataUrl + '" />';
+  }
+
+  function changeZoom(delta) {
+    state.zoom = Math.min(1.6, Math.max(0.4, +(state.zoom + delta).toFixed(2)));
+    applyZoom();
+  }
+
+  function fitPreviewToScreen() {
+    const vp = document.getElementById("sheetViewport");
+    if (!vp) return;
+    const availW = vp.clientWidth - 28;
+    if (availW > 0 && 790 > availW) {
+      state.zoom = +(availW / 790).toFixed(2);
+    } else {
+      state.zoom = 1;
+    }
+    applyZoom();
+  }
+
+  function applyZoom() {
+    const sheet = document.getElementById("f20Sheet");
+    sheet.style.transform = "scale(" + state.zoom + ")";
+    document.getElementById("zoomLabel").textContent = Math.round(state.zoom * 100) + "%";
+  }
+
+  async function composeFrameImageBase64(fr) {
+    if (fr.photos.length === 1) {
+      return fr.photos[0].dataUrl;
+    }
+    return new Promise(resolve => {
+      const img1 = new Image();
+      const img2 = new Image();
+      let loaded = 0;
+      const done = () => {
+        loaded++;
+        if (2 > loaded) return;
+        const w = 1200;
+        const h = 680;
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img1, 0, 0, 594, h);
+        ctx.drawImage(img2, 606, 0, 594, h);
+        resolve(canvas.toDataURL("image/jpeg", 0.88));
+      };
+      img1.onload = done;
+      img2.onload = done;
+      img1.src = fr.photos[0].dataUrl;
+      img2.src = fr.photos[1].dataUrl;
+    });
+  }
+
+  async function buildF20WorkbookBuffer() {
+    const wb = new ExcelJS.Workbook();
+    const rawSite = (document.getElementById("nombreSitio").value || "SITIO").toUpperCase().replace(/[^A-Z0-9 _-]/g, "");
+    const sheetName = ("F20 - " + rawSite).slice(0, 31);
+    const ws = wb.addWorksheet(sheetName);
+
+    const colWidths = [5.86, 7.29, 8.71, 19.14, 4.71, 2.43, 6.43, 12.0, 10.71, 10.0, 6.14, 6.0];
+    colWidths.forEach((w, idx) => { ws.getColumn(idx + 1).width = w; });
+
+    const thinBorder = {
+      top: { style: "thin", color: { argb: "FF000000" } },
+      bottom: { style: "thin", color: { argb: "FF000000" } },
+      left: { style: "thin", color: { argb: "FF000000" } },
+      right: { style: "thin", color: { argb: "FF000000" } }
+    };
+
+    function styleRange(r1, c1, r2, c2, opts) {
+      for (let r = r1; r2 >= r; r++) {
+        for (let c = c1; c2 >= c; c++) {
+          const cell = ws.getCell(r, c);
+          if (opts.border) cell.border = thinBorder;
+          if (opts.fill) cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: opts.fill } };
+          if (opts.font) cell.font = opts.font;
+          if (opts.align) cell.alignment = opts.align;
+        }
+      }
+    }
+
+    // Fila 1
+    ws.getRow(1).height = 10;
+    ws.mergeCells("A1:L1");
+    ws.getCell("A1").value = "F20 Mant- Formato de Informe Final de MC";
+    ws.getCell("A1").font = { name: "Arial", size: 7 };
+
+    // Fila 2: Logo y Título
+    ws.getRow(2).height = 36;
+    ws.mergeCells("A2:C2");
+    ws.mergeCells("D2:L2");
+    ws.getCell("D2").value = "INFORME DE EVALUACION - " + (document.getElementById("partidaPrincipal").value || "").toUpperCase();
+    styleRange(2, 1, 2, 12, {
+      border: true,
+      font: { name: "Tahoma", size: 10, bold: true },
+      align: { horizontal: "center", vertical: "middle", wrapText: true }
+    });
+    if (LOGO_F20) {
+      const logoId = wb.addImage({ base64: LOGO_F20, extension: "png" });
+      ws.addImage(logoId, { tl: { col: 0.2, row: 1.15 }, ext: { width: 118, height: 42 } });
+    }
+
+    const redHdr = {
+      border: true,
+      fill: "FFC00000",
+      font: { name: "Tahoma", size: 8, bold: true, color: { argb: "FFFFFFFF" } },
+      align: { horizontal: "left", vertical: "middle", wrapText: true }
+    };
+    const graySec = {
+      border: true,
+      fill: "FFD9D9D9",
+      font: { name: "Tahoma", size: 8.5, bold: true, color: { argb: "FF000000" } },
+      align: { horizontal: "left", vertical: "middle" }
+    };
+    const valCell = {
+      border: true,
+      font: { name: "Arial", size: 8.5, color: { argb: "FF000000" } },
+      align: { horizontal: "center", vertical: "middle", wrapText: true }
+    };
+
+    // Sección I
+    ws.mergeCells("A3:L3");
+    ws.getCell("A3").value = "I.- INFORMACIÓN DEL SITIO:";
+    styleRange(3, 1, 3, 12, graySec);
+
+    ws.mergeCells("A4:B4"); ws.getCell("A4").value = "Nombre del Sitio:"; styleRange(4, 1, 4, 2, redHdr);
+    ws.mergeCells("C4:H4"); ws.getCell("C4").value = document.getElementById("nombreSitio").value.toUpperCase(); styleRange(4, 3, 4, 8, valCell);
+    ws.getCell("I4").value = "Código Siterra:"; styleRange(4, 9, 4, 9, redHdr);
+    ws.mergeCells("J4:L4"); ws.getCell("J4").value = document.getElementById("codigoSiterra").value.toUpperCase(); styleRange(4, 10, 4, 12, valCell);
+
+    ws.mergeCells("A5:B5"); ws.getCell("A5").value = "Dirección:"; styleRange(5, 1, 5, 2, redHdr);
+    ws.mergeCells("C5:L5"); ws.getCell("C5").value = document.getElementById("direccion").value.toUpperCase(); styleRange(5, 3, 5, 12, valCell);
+
+    ws.mergeCells("A6:B6"); ws.getCell("A6").value = "Distrito:"; styleRange(6, 1, 6, 2, redHdr);
+    ws.mergeCells("C6:D6"); ws.getCell("C6").value = document.getElementById("distrito").value.toUpperCase(); styleRange(6, 3, 6, 4, valCell);
+    ws.mergeCells("E6:F6"); ws.getCell("E6").value = "Provincia:"; styleRange(6, 5, 6, 6, redHdr);
+    ws.mergeCells("G6:H6"); ws.getCell("G6").value = document.getElementById("provincia").value.toUpperCase(); styleRange(6, 7, 6, 8, valCell);
+    ws.getCell("I6").value = "Departamento"; styleRange(6, 9, 6, 9, redHdr);
+    ws.mergeCells("J6:L6"); ws.getCell("J6").value = document.getElementById("departamento").value.toUpperCase(); styleRange(6, 10, 6, 12, valCell);
+
+    ws.mergeCells("A7:B7"); ws.getCell("A7").value = "Tipo de Torre:"; styleRange(7, 1, 7, 2, redHdr);
+    ws.mergeCells("C7:D7"); ws.getCell("C7").value = document.getElementById("tipoTorre").value.toUpperCase(); styleRange(7, 3, 7, 4, valCell);
+    ws.mergeCells("E7:F7"); ws.getCell("E7").value = "Altura Torre"; styleRange(7, 5, 7, 6, redHdr);
+    ws.mergeCells("G7:H7"); ws.getCell("G7").value = document.getElementById("alturaTorre").value.toUpperCase(); styleRange(7, 7, 7, 8, valCell);
+    ws.getCell("I7").value = "TIPO DE SITIO:"; styleRange(7, 9, 7, 9, redHdr);
+    ws.mergeCells("J7:L7"); ws.getCell("J7").value = document.getElementById("tipoSitio").value.toUpperCase(); styleRange(7, 10, 7, 12, valCell);
+
+    // Sección II
+    ws.mergeCells("A8:L8"); ws.getCell("A8").value = "II.- DATOS DEL CONTRATISTA:"; styleRange(8, 1, 8, 12, graySec);
+    ws.mergeCells("A9:B9"); ws.getCell("A9").value = "DATOS DEL COLABORADOR"; styleRange(9, 1, 9, 2, redHdr);
+    ws.mergeCells("C9:D9"); ws.getCell("C9").value = document.getElementById("colaborador").value.toUpperCase(); styleRange(9, 3, 9, 4, valCell);
+    ws.mergeCells("E9:G9"); ws.getCell("E9").value = "CONTACTO DEL PROVEEDOR"; styleRange(9, 5, 9, 7, redHdr);
+    ws.mergeCells("H9:L9"); ws.getCell("H9").value = document.getElementById("contactoProveedor").value.toUpperCase(); styleRange(9, 8, 9, 12, valCell);
+
+    ws.mergeCells("A10:B10"); ws.getCell("A10").value = "CORREO DEL COLABORADOR"; styleRange(10, 1, 10, 2, redHdr);
+    ws.mergeCells("C10:D10"); ws.getCell("C10").value = document.getElementById("correoColaborador").value; styleRange(10, 3, 10, 4, valCell);
+    ws.mergeCells("E10:G10"); ws.getCell("E10").value = "VISITA REALIZADA POR:"; styleRange(10, 5, 10, 7, redHdr);
+    ws.mergeCells("H10:I10"); ws.getCell("H10").value = document.getElementById("visitaRealizadaPor").value.toUpperCase(); styleRange(10, 8, 10, 9, valCell);
+    ws.getCell("J10").value = "CELULAR / RPM"; styleRange(10, 10, 10, 10, redHdr);
+    ws.mergeCells("K10:L10"); ws.getCell("K10").value = document.getElementById("celularRpm").value; styleRange(10, 11, 10, 12, valCell);
+
+    // Sección III
+    ws.mergeCells("A11:L11"); ws.getCell("A11").value = "III.- DATOS DE LA EMERGENCIA"; styleRange(11, 1, 11, 12, graySec);
+    ws.mergeCells("A12:C12"); ws.getCell("A12").value = "Fecha de asignación de la Emergencia"; styleRange(12, 1, 12, 3, redHdr);
+    ws.getCell("D12").value = fmtDateDDMMYYYY(document.getElementById("fechaAsignacion").value); styleRange(12, 4, 12, 4, valCell);
+    ws.mergeCells("E12:G12"); ws.getCell("E12").value = "N° Ticket Atencion"; styleRange(12, 5, 12, 7, redHdr);
+    ws.getCell("H12").value = document.getElementById("numTicket").value.toUpperCase(); styleRange(12, 8, 12, 8, valCell);
+    ws.getCell("I12").value = "Hora Apertura Ticket"; styleRange(12, 9, 12, 9, redHdr);
+    ws.getCell("J12").value = document.getElementById("horaApertura").value; styleRange(12, 10, 12, 10, valCell);
+    ws.getCell("K12").value = "Hora Cierre Ticket"; styleRange(12, 11, 12, 11, redHdr);
+    ws.getCell("L12").value = document.getElementById("horaCierre").value; styleRange(12, 12, 12, 12, valCell);
+
+    // Sección IV
+    ws.mergeCells("A13:L13"); ws.getCell("A13").value = "IV.- TIEMPO DE EJECUCION"; styleRange(13, 1, 13, 12, graySec);
+    ws.mergeCells("A14:C14"); ws.getCell("A14").value = "Fecha de Inicio de Trabajos"; styleRange(14, 1, 14, 3, redHdr);
+    ws.getCell("D14").value = fmtDateDDMMYYYY(document.getElementById("fechaInicio").value); styleRange(14, 4, 14, 4, valCell);
+    ws.mergeCells("E14:G14"); ws.getCell("E14").value = "Fecha de Termino de Trabajos"; styleRange(14, 5, 14, 7, redHdr);
+    ws.getCell("H14").value = fmtDateDDMMYYYY(document.getElementById("fechaTermino").value); styleRange(14, 8, 14, 8, valCell);
+    ws.getCell("I14").value = "Tiempo de ejecución"; styleRange(14, 9, 14, 9, redHdr);
+    ws.mergeCells("J14:K14"); ws.getCell("J14").value = Number(document.getElementById("diasEjecucion").value || 1); styleRange(14, 10, 14, 11, valCell);
+    ws.getCell("L14").value = "Dias"; styleRange(14, 12, 12, 12, redHdr);
+
+    // Sección V
+    ws.mergeCells("A15:L15"); ws.getCell("A15").value = "V.- STATUS Y CUMPLIMIENTO DE ACTIVIDADES"; styleRange(15, 1, 15, 12, graySec);
+    ws.mergeCells("A16:K16"); ws.getCell("A16").value = "V1. ANTECEDENTES Y ACCIONES CORRECTIVAS: Breve descripción de lo encontrado (Histórico) y Breve descripción de la solución (acciones concretas realizadas)";
+    ws.getCell("L16").value = "(*) (**)";
+    styleRange(16, 1, 16, 12, redHdr);
+
+    const v1AntText = state.antecedentes.map((a, i) => (i + 1) + ") " + a).join(" | ");
+    const v1TrabText = state.trabajos.map((t, i) => (i + 1) + ") " + t).join(" | ");
+
+    ws.mergeCells("A17:L17"); ws.getCell("A17").value = "1. ANTECEDENTES (HISTÓRICO): " + v1AntText;
+    ws.getRow(17).height = 28;
+    styleRange(17, 1, 17, 12, { border: true, font: { name: "Tahoma", size: 8 }, align: { horizontal: "left", vertical: "middle", wrapText: true } });
+
+    ws.mergeCells("A18:L18"); ws.getCell("A18").value = "2. SOLUCIÓN Y ACCIONES CORRECTIVAS EJECUTADAS: " + v1TrabText;
+    ws.getRow(18).height = 28;
+    styleRange(18, 1, 18, 12, { border: true, font: { name: "Tahoma", size: 8 }, align: { horizontal: "left", vertical: "middle", wrapText: true } });
+
+    ws.mergeCells("A19:L19"); ws.getCell("A19").value = "3. INSPECCIÓN INTERNA Y SEGURIDAD: " + document.getElementById("v1Inspeccion").value.toUpperCase();
+    ws.getRow(19).height = 22;
+    styleRange(19, 1, 19, 12, { border: true, font: { name: "Tahoma", size: 8 }, align: { horizontal: "left", vertical: "middle", wrapText: true } });
+
+    ws.mergeCells("A20:L20"); ws.getCell("A20").value = "V2. ACCIONES PREVENTIVAS FUTURAS ( Descripción de oportunidades de mejora y recomendaciones propuestas)";
+    styleRange(20, 1, 20, 12, redHdr);
+
+    [document.getElementById("v2_1").value, document.getElementById("v2_2").value, document.getElementById("v2_3").value].forEach((txt, idx) => {
+      const r = 21 + idx;
+      ws.mergeCells("A" + r + ":L" + r);
+      ws.getCell("A" + r).value = (idx + 1) + ". " + txt.toUpperCase();
+      ws.getRow(r).height = 18;
+      styleRange(r, 1, r, 12, { border: true, font: { name: "Tahoma", size: 8 }, align: { horizontal: "left", vertical: "middle", wrapText: true } });
+    });
+
+    ws.mergeCells("A24:L24"); ws.getCell("A24").value = "(*)  EN CASO DE ROBOS: NOMBRE DE  INVOLUCRADOS,  NOMBRE DEL QUE HIZO LA DENUNCIA , FOTOS  POR DONDE INGRESARON";
+    styleRange(24, 1, 24, 12, { border: true, font: { name: "Times New Roman", size: 7.5 }, align: { horizontal: "left", vertical: "middle" } });
+
+    ws.mergeCells("A25:L25"); ws.getCell("A25").value = "(**) EN CASO DE CAMBIO DE CERRADURA: FOTOS DE CARGOS Y CARGOS DE ENTREGA DE LLAVES A OPERADORES Y CENTRO DE CONTROL DE LLAVES (NOC-TU y CORFAMET)";
+    styleRange(25, 1, 25, 12, { border: true, font: { name: "Times New Roman", size: 7.5 }, align: { horizontal: "left", vertical: "middle" } });
+
+    // Sección VI
+    ws.mergeCells("A26:L26"); ws.getCell("A26").value = "VI.- INFORME FOTOGRAFICO (AGREGAR MAS FOTOS DE SER NECESARIO)";
+    styleRange(26, 1, 26, 12, graySec);
+
+    const frames = buildOrderedFrames();
+    let curRow = 27;
+
+    for (let i = 0; frames.length > i; i += 2) {
+      const left = frames[i];
+      const right = frames[i + 1] || null;
+
+      ws.getRow(curRow).height = 148;
+      ws.mergeCells("A" + curRow + ":E" + curRow);
+      ws.mergeCells("G" + curRow + ":L" + curRow);
+      styleRange(curRow, 1, curRow, 5, { border: true });
+      styleRange(curRow, 7, curRow, 12, { border: true });
+
+      const leftB64 = await composeFrameImageBase64(left);
+      const leftImgId = wb.addImage({ base64: leftB64, extension: "jpeg" });
+      ws.addImage(leftImgId, {
+        tl: { col: 0.15, row: curRow - 0.92 },
+        ext: { width: 295, height: 185 }
+      });
+
+      if (right) {
+        const rightB64 = await composeFrameImageBase64(right);
+        const rightImgId = wb.addImage({ base64: rightB64, extension: "jpeg" });
+        ws.addImage(rightImgId, {
+          tl: { col: 6.15, row: curRow - 0.92 },
+          ext: { width: 295, height: 185 }
+        });
+      }
+
+      const rHdr = curRow + 1;
+      ws.getRow(rHdr).height = 14;
+      ws.getCell("A" + rHdr).value = "ÍTEM";
+      ws.mergeCells("B" + rHdr + ":E" + rHdr);
+      ws.getCell("B" + rHdr).value = "PARTIDA";
+      ws.getCell("G" + rHdr).value = "ÍTEM";
+      ws.mergeCells("H" + rHdr + ":L" + rHdr);
+      ws.getCell("H" + rHdr).value = "PARTIDA";
+      styleRange(rHdr, 1, rHdr, 5, { border: true, fill: "FFF2F2F2", font: { name: "Tahoma", size: 8, bold: true }, align: { horizontal: "center", vertical: "middle" } });
+      styleRange(rHdr, 7, rHdr, 12, { border: true, fill: "FFF2F2F2", font: { name: "Tahoma", size: 8, bold: true }, align: { horizontal: "center", vertical: "middle" } });
+
+      const rDesc = curRow + 2;
+      ws.getRow(rDesc).height = 24;
+      ws.getCell("A" + rDesc).value = left.itemCode;
+      ws.mergeCells("B" + rDesc + ":E" + rDesc);
+      ws.getCell("B" + rDesc).value = left.partida;
+      ws.getCell("G" + rDesc).value = right ? right.itemCode : "";
+      ws.mergeCells("H" + rDesc + ":L" + rDesc);
+      ws.getCell("H" + rDesc).value = right ? right.partida : "";
+      styleRange(rDesc, 1, rDesc, 5, { border: true, font: { name: "Arial", size: 8, bold: true }, align: { horizontal: "center", vertical: "middle", wrapText: true } });
+      styleRange(rDesc, 7, rDesc, 12, { border: true, font: { name: "Arial", size: 8, bold: true }, align: { horizontal: "center", vertical: "middle", wrapText: true } });
+
+      ws.getRow(curRow + 3).height = 6;
+      curRow += 4;
+    }
+
+    // Firmas al final
+    curRow += 1;
+    ws.getRow(curRow).height = 16;
+    ws.mergeCells("A" + curRow + ":E" + curRow);
+    ws.getCell("A" + curRow).value = "ELABORADO POR (CONTRATISTA - " + document.getElementById("empresaFirma").value.toUpperCase() + ")";
+    ws.mergeCells("G" + curRow + ":L" + curRow);
+    ws.getCell("G" + curRow).value = "CONFORMIDAD / SUPERVISIÓN";
+    styleRange(curRow, 1, curRow, 5, { border: true, fill: "FFC00000", font: { name: "Tahoma", size: 8, bold: true, color: { argb: "FFFFFFFF" } }, align: { horizontal: "center", vertical: "middle" } });
+    styleRange(curRow, 7, curRow, 12, { border: true, fill: "FFC00000", font: { name: "Tahoma", size: 8, bold: true, color: { argb: "FFFFFFFF" } }, align: { horizontal: "center", vertical: "middle" } });
+
+    const rSign = curRow + 1;
+    ws.getRow(rSign).height = 48;
+    ws.mergeCells("A" + rSign + ":E" + rSign);
+    ws.getCell("A" + rSign).value = "\n_________________________________________\n" + document.getElementById("visitaRealizadaPor").value.toUpperCase() + "\n" + document.getElementById("empresaFirma").value.toUpperCase();
+    ws.mergeCells("G" + rSign + ":L" + rSign);
+    ws.getCell("G" + rSign).value = "\n_________________________________________\nSUPERVISOR / CLIENTE\nFIRMA Y SELLO";
+    styleRange(rSign, 1, rSign, 5, { border: true, font: { name: "Tahoma", size: 8, bold: true }, align: { horizontal: "center", vertical: "middle", wrapText: true } });
+    styleRange(rSign, 7, rSign, 12, { border: true, font: { name: "Tahoma", size: 8, bold: true }, align: { horizontal: "center", vertical: "middle", wrapText: true } });
+
+    return await wb.xlsx.writeBuffer();
+  }
+
+  function sanitizeFolderName(str) {
+    return (str || "ITEM").toUpperCase().replace(/[^A-Z0-9_-]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 35);
+  }
+
+  async function exportExcelOnly() {
+    const st = document.getElementById("exportStatus");
+    st.textContent = "Generando Excel F20 (.xlsx)...";
+    try {
+      const buf = await buildF20WorkbookBuffer();
+      const cod = sanitizeFolderName(document.getElementById("codigoSiterra").value || "SITERRA");
+      const site = sanitizeFolderName(document.getElementById("nombreSitio").value || "SITIO");
+      const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      triggerDownload(blob, "F20_" + cod + "_" + site + ".xlsx");
+      st.textContent = "Excel F20 descargado correctamente.";
+    } catch (e) {
+      st.textContent = "Error al generar Excel: " + e.message;
+    }
+  }
+
+  async function exportZipPackage() {
+    const st = document.getElementById("exportStatus");
+    st.textContent = "Empaquetando .ZIP con Excel F20 y subcarpetas ordenadas...";
+    try {
+      const zip = new JSZip();
+      const cod = sanitizeFolderName(document.getElementById("codigoSiterra").value || "SITERRA");
+      const site = sanitizeFolderName(document.getElementById("nombreSitio").value || "SITIO");
+      const baseName = "F20_" + cod + "_" + site;
+
+      const xlsxBuf = await buildF20WorkbookBuffer();
+      zip.file(baseName + ".xlsx", xlsxBuf);
+
+      // Guardar fotos organizadas en carpetas y subcarpetas
+      state.photos.forEach((p, idx) => {
+        const b64Data = p.dataUrl.split(",")[1];
+        const num = String(idx + 1).padStart(2, "0");
+        let folderPath = p.blockKey;
+        if (p.blockKey === "04_ANTES") {
+          const antName = sanitizeFolderName(state.antecedentes[p.subIndex] || "ANTECEDENTE_" + (p.subIndex + 1));
+          folderPath = "04_ANTECEDENTES_ANTES/04_" + String(p.subIndex + 1).padStart(2, "0") + "_" + antName;
+        } else if (p.blockKey === "06_TRABAJOS") {
+          const trabName = sanitizeFolderName(state.trabajos[p.subIndex] || "TRABAJO_" + (p.subIndex + 1));
+          folderPath = "06_TRABAJOS_REALIZADOS/06_" + String(p.subIndex + 1).padStart(2, "0") + "_" + trabName + "/" + p.phase;
+        }
+        zip.file(folderPath + "/" + num + "_" + sanitizeFolderName(p.partida) + ".jpg", b64Data, { base64: true });
+      });
+
+      const meta = {
+        partidaPrincipal: document.getElementById("partidaPrincipal").value,
+        nombreSitio: document.getElementById("nombreSitio").value,
+        codigoSiterra: document.getElementById("codigoSiterra").value,
+        direccion: document.getElementById("direccion").value,
+        distrito: document.getElementById("distrito").value,
+        provincia: document.getElementById("provincia").value,
+        departamento: document.getElementById("departamento").value,
+        tipoTorre: document.getElementById("tipoTorre").value,
+        alturaTorre: document.getElementById("alturaTorre").value,
+        tipoSitio: document.getElementById("tipoSitio").value,
+        fechaAsignacion: document.getElementById("fechaAsignacion").value,
+        numTicket: document.getElementById("numTicket").value,
+        horaApertura: document.getElementById("horaApertura").value,
+        horaCierre: document.getElementById("horaCierre").value,
+        fechaInicio: document.getElementById("fechaInicio").value,
+        fechaTermino: document.getElementById("fechaTermino").value,
+        diasEjecucion: document.getElementById("diasEjecucion").value,
+        antecedentes: state.antecedentes,
+        trabajos: state.trabajos,
+        totalFotos: state.photos.length
+      };
+      zip.file("datos_intervencion_f20.json", JSON.stringify(meta, null, 2));
+
+      const blob = await zip.generateAsync({ type: "blob" });
+      triggerDownload(blob, baseName + ".zip");
+      st.textContent = "Paquete " + baseName + ".zip generado y descargado.";
+    } catch (e) {
+      st.textContent = "Error al empaquetar ZIP: " + e.message;
+    }
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  initApp();
+</script>
+</body>
+</html>
