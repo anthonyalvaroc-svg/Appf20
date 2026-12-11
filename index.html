@@ -369,15 +369,16 @@
     .mini-btn {
       border: none;
       border-radius: 9px;
-      padding: 7px 11px;
+      padding: 6px 10px;
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
     .b-amber { background: var(--accent); color: #05110D; }
+    .b-cyan { background: var(--accent-sec); color: #041318; }
     .b-green { background: var(--ok-dark); color: #FFF; }
     .b-red { background: var(--danger); color: #FFF; }
     .b-dark { background: var(--bg-card-2); color: #FFF; border: 1px solid var(--border-soft); }
@@ -399,19 +400,143 @@
       display: flex; justify-content: space-between; align-items: center;
       gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
     }
+
     .p-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+      gap: 8px;
     }
     .p-card {
-      background: var(--bg-card-2); border: 1px solid var(--border-soft);
-      border-radius: 10px; overflow: hidden;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      overflow: hidden;
     }
-    .p-card img { width: 100%; height: 150px; object-fit: cover; background: #000; }
-    .p-body { padding: 8px; display: flex; flex-direction: column; gap: 6px; }
-    .chk-lbl { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: #E2E8F0; margin: 0; cursor: pointer; }
+    .thumb-wrap {
+      position: relative;
+      width: 100%;
+      height: 92px;
+      background: #000;
+      cursor: pointer;
+    }
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .thumb-badge {
+      position: absolute;
+      left: 5px;
+      bottom: 5px;
+      background: rgba(11, 17, 21, 0.82);
+      color: #F8FAFC;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 5px;
+    }
+    .p-body { padding: 6px; display: flex; flex-direction: column; gap: 5px; }
+    .chk-lbl { display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; color: #E2E8F0; margin: 0; cursor: pointer; }
     .map-tbl { width: 100%; border-collapse: collapse; background: #FFF; color: #000; font-size: 11px; }
     .map-tbl th, .map-tbl td { border: 1px solid #000; padding: 5px; text-align: left; }
     .map-tbl th { background: #C00000; color: #FFF; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 9, 13, 0.88);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 640px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .modal-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .preview-full-img {
+      width: 100%;
+      max-height: 62vh;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #000;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .cam-mode-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-main);
+      padding: 5px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .cam-mode-btn {
+      border: none;
+      background: transparent;
+      color: #CBD5E1;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .cam-mode-btn.active {
+      background: var(--accent);
+      color: #05110D;
+    }
+    .burst-video-wrap {
+      position: relative;
+      width: 100%;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .burst-video-wrap video {
+      width: 100%;
+      max-height: 52vh;
+      display: block;
+      object-fit: cover;
+    }
+    .burst-flash {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.72);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.14s ease;
+    }
+    .burst-flash.active { opacity: 1; }
+    .burst-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
 
     @media print {
       body { background: #FFF; padding: 0; }
@@ -464,6 +589,9 @@
         <span>I.- Información del Sitio</span>
         <button class="mini-btn b-amber" type="button" onclick="getGPS()">GPS Automático</button>
       </div>
+      <label class="chk-lbl" style="margin-bottom:10px;">
+        <input type="checkbox" id="chkSyncGps" checked /> Sincronizar ubicación GPS (depto, prov, dist, dir y coord) al tomar fotos
+      </label>
       <div class="grid2">
         <div><label>Nombre del Sitio</label><input type="text" id="nombreSitio" placeholder="EJ. NUEVO CHATO GRANDE" oninput="refreshAll()" /></div>
         <div><label>Código Siterra</label><input type="text" id="codigoSiterra" placeholder="EJ. PE-PIU-5068" oninput="refreshAll()" /></div>
@@ -604,8 +732,89 @@
   </div>
 </div>
 
+<!-- MODAL VISTA PREVIA DE FOTO -->
+<div class="modal-backdrop" id="previewModal" onclick="closePreviewModal(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <span class="modal-title" id="previewTitle">Vista Previa de Foto</span>
+      <button class="mini-btn b-red" type="button" onclick="closePreviewModal()">Cerrar</button>
+    </div>
+    <img id="previewFullImg" class="preview-full-img" src="" alt="Vista previa" />
+    <div id="previewMeta" style="font-size:11px; color:#CBD5E1; font-weight:700;"></div>
+  </div>
+</div>
+
+<!-- MODAL ÚNICO DE CÁMARA (1 FOTO / RÁFAGA) -->
+<div class="modal-backdrop" id="burstModal" onclick="closeBurstModal(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <span class="modal-title" id="burstTitle">Cámara — 0 tomadas</span>
+      <button class="mini-btn b-red" type="button" onclick="closeBurstModal()">Cerrar</button>
+    </div>
+
+    <div class="cam-mode-bar">
+      <button class="cam-mode-btn active" type="button" id="btnModeSingle" onclick="setCameraMode('single')">1 Foto</button>
+      <button class="cam-mode-btn" type="button" id="btnModeBurst" onclick="setCameraMode('burst')">Ráfaga</button>
+    </div>
+
+    <div class="burst-video-wrap">
+      <video id="burstVideo" autoplay playsinline muted></video>
+      <div class="burst-flash" id="burstFlash"></div>
+    </div>
+
+    <div class="burst-controls">
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="mini-btn b-amber" type="button" id="btnSnapPhoto" onclick="captureBurstShot()">Tomar Foto</button>
+        <button class="mini-btn b-cyan" type="button" onclick="switchBurstCamera()">Cambiar Cámara</button>
+      </div>
+      <span id="burstStatus" style="font-size:11px; font-weight:700; color:#CBD5E1;">Listo</span>
+    </div>
+  </div>
+</div>
+
 <script>
-  const LOGO_B64 = "data:image/png;base64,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";
+  function buildAtpLogoDataUrl() {
+    const c = document.createElement("canvas");
+    c.width = 240;
+    c.height = 76;
+    const ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    ctx.fillStyle = "#0F172A";
+    ctx.beginPath();
+    ctx.moveTo(14, 62);
+    ctx.lineTo(38, 14);
+    ctx.lineTo(62, 62);
+    ctx.lineTo(50, 62);
+    ctx.lineTo(38, 36);
+    ctx.lineTo(26, 62);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#C00000";
+    ctx.beginPath();
+    ctx.moveTo(29, 44);
+    ctx.lineTo(47, 44);
+    ctx.lineTo(51, 51);
+    ctx.lineTo(25, 51);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#0F172A";
+    ctx.font = "900 34px Arial, sans-serif";
+    ctx.textBaseline = "middle";
+    ctx.fillText("ATP", 74, 34);
+
+    ctx.fillStyle = "#C00000";
+    ctx.font = "700 10px Arial, sans-serif";
+    ctx.fillText("AMERICAN TOWER PERÚ", 75, 57);
+
+    return c.toDataURL("image/png");
+  }
+
+  const LOGO_B64 = buildAtpLogoDataUrl();
   const PROV_DEFAULT = {
     colaborador: "CHELIRETTI",
     correoColaborador: "Anthony@cheliretti.com",
@@ -686,6 +895,16 @@
     viewMode: "sheet"
   };
 
+  const burstState = {
+    stream: null,
+    facingMode: "environment",
+    mode: "single",
+    blockKey: null,
+    subIndex: 0,
+    phase: "GEN",
+    count: 0
+  };
+
   function todayISO() {
     const d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -728,6 +947,12 @@
     setTimeout(fitSheet, 120);
     window.addEventListener("resize", () => {
       if (document.getElementById("p3").classList.contains("active")) fitSheet();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closePreviewModal();
+        closeBurstModal();
+      }
     });
   }
 
@@ -797,15 +1022,75 @@
     refreshAll();
   }
 
-  function getGPS() {
-    if (!navigator.geolocation) return alert("GPS no soportado en este navegador.");
-    navigator.geolocation.getCurrentPosition(pos => {
-      appState.gps = pos.coords.latitude.toFixed(6) + ", " + pos.coords.longitude.toFixed(6);
-      const d = document.getElementById("direccion");
-      if (!d.value.trim()) d.value = "COORD. " + appState.gps;
-      else if (!d.value.toUpperCase().includes("COORD.")) d.value = d.value.trim() + " (COORD. " + appState.gps + ")";
-      refreshAll();
-    }, err => alert("Error GPS: " + err.message));
+  async function reverseGeocodeAndSync(lat, lon, forceOverwrite = false) {
+    const coordStr = lat.toFixed(6) + ", " + lon.toFixed(6);
+    appState.gps = coordStr;
+
+    const dirEl = document.getElementById("direccion");
+    const distEl = document.getElementById("distrito");
+    const provEl = document.getElementById("provincia");
+    const depEl = document.getElementById("departamento");
+
+    if (!dirEl.value.trim()) {
+      dirEl.value = "COORD. " + coordStr;
+    } else if (!dirEl.value.toUpperCase().includes("COORD.")) {
+      dirEl.value = dirEl.value.trim() + " (COORD. " + coordStr + ")";
+    } else if (forceOverwrite) {
+      dirEl.value = dirEl.value.replace(/COORD\.?\s*[-+]?\d{1,2}\.\d+\s*,\s*[-+]?\d{1,3}\.\d+/i, "COORD. " + coordStr);
+    }
+
+    try {
+      const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&accept-language=es`, {
+        headers: { "Accept": "application/json" }
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        const addr = data && data.address ? data.address : {};
+        const distritoVal = (addr.suburb || addr.city_district || addr.district || addr.town || addr.village || "").toUpperCase();
+        const provinciaVal = (addr.county || addr.city || "").toUpperCase();
+        const departamentoVal = (addr.state || addr.region || "").toUpperCase();
+        const roadVal = [addr.road, addr.house_number].filter(Boolean).join(" ").toUpperCase();
+
+        if (distritoVal && (forceOverwrite || !distEl.value.trim())) distEl.value = distritoVal;
+        if (provinciaVal && (forceOverwrite || !provEl.value.trim())) provEl.value = provinciaVal;
+        if (departamentoVal && (forceOverwrite || !depEl.value.trim())) depEl.value = departamentoVal;
+
+        const baseAddr = roadVal || (data.display_name ? data.display_name.split(",").slice(0, 2).join(", ").toUpperCase() : "");
+        if (baseAddr && (forceOverwrite || !dirEl.value.trim() || dirEl.value.trim().startsWith("COORD."))) {
+          dirEl.value = `${baseAddr} (COORD. ${coordStr})`;
+        }
+      }
+    } catch (_) {
+      // Si no hay red o el geocodificador no responde, se conservan las coordenadas exactas
+    }
+    refreshAll();
+  }
+
+  function getGPS(syncFromPhoto = false) {
+    if (!navigator.geolocation) {
+      if (!syncFromPhoto) alert("GPS no soportado en este navegador.");
+      return Promise.resolve(null);
+    }
+    return new Promise((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          if (!syncFromPhoto || document.getElementById("chkSyncGps").checked) {
+            await reverseGeocodeAndSync(lat, lon, !syncFromPhoto);
+          } else {
+            appState.gps = lat.toFixed(6) + ", " + lon.toFixed(6);
+            refreshAll();
+          }
+          resolve(appState.gps);
+        },
+        (err) => {
+          if (!syncFromPhoto) alert("Error GPS: " + err.message);
+          resolve(null);
+        },
+        { enableHighAccuracy: true, timeout: 7000, maximumAge: 15000 }
+      );
+    });
   }
 
   function drawAnt() {
@@ -932,15 +1217,11 @@
     drawTrab(); drawPhotoBlocks(); refreshAll();
   }
 
-  function makeFileInput(acceptAttr, captureAttr, blockKey, subIndex, phase) {
+  function makeGalleryInput(blockKey, subIndex, phase) {
     const inp = document.createElement("input");
     inp.type = "file";
-    inp.accept = acceptAttr;
-    if (captureAttr) {
-      inp.setAttribute("capture", captureAttr);
-    } else {
-      inp.multiple = true;
-    }
+    inp.accept = "image/*";
+    inp.multiple = true;
     inp.style.display = "none";
     inp.onchange = (ev) => onPhotos(ev, blockKey, subIndex, phase);
     return inp;
@@ -952,21 +1233,20 @@
     wrap.style.gap = "6px";
     wrap.style.flexWrap = "wrap";
 
-    const lblCam = document.createElement("label");
-    lblCam.className = "mini-btn b-amber";
-    lblCam.style.margin = "0";
-    lblCam.style.cursor = "pointer";
-    lblCam.textContent = "Cámara";
-    lblCam.appendChild(makeFileInput("image/*", "environment", blockKey, subIndex, phase));
+    const btnCam = document.createElement("button");
+    btnCam.type = "button";
+    btnCam.className = "mini-btn b-amber";
+    btnCam.textContent = "Cámara";
+    btnCam.onclick = () => openBurstModal(blockKey, subIndex, phase);
 
     const lblGal = document.createElement("label");
     lblGal.className = "mini-btn b-dark";
     lblGal.style.margin = "0";
     lblGal.style.cursor = "pointer";
     lblGal.textContent = "+ Galería";
-    lblGal.appendChild(makeFileInput("image/*", null, blockKey, subIndex, phase));
+    lblGal.appendChild(makeGalleryInput(blockKey, subIndex, phase));
 
-    wrap.appendChild(lblCam);
+    wrap.appendChild(btnCam);
     wrap.appendChild(lblGal);
     return wrap;
   }
@@ -1112,9 +1392,21 @@
     const d = document.createElement("div");
     d.className = "p-card";
 
+    const thumbWrap = document.createElement("div");
+    thumbWrap.className = "thumb-wrap";
+    thumbWrap.onclick = () => openPreviewModal(p.id);
+
     const img = document.createElement("img");
     img.src = p.dataUrl;
-    d.appendChild(img);
+    img.alt = p.partida;
+    thumbWrap.appendChild(img);
+
+    const badge = document.createElement("div");
+    badge.className = "thumb-badge";
+    badge.textContent = "VER";
+    thumbWrap.appendChild(badge);
+
+    d.appendChild(thumbWrap);
 
     const body = document.createElement("div");
     body.className = "p-body";
@@ -1122,16 +1414,19 @@
     const meta = document.createElement("div");
     meta.style.display = "flex";
     meta.style.justifyContent = "space-between";
-    meta.style.fontSize = "10px";
+    meta.style.alignItems = "center";
+    meta.style.gap = "4px";
+    meta.style.fontSize = "9.5px";
     meta.style.color = "#94A3B8";
     meta.style.fontWeight = "700";
     const dtSpan = document.createElement("span");
-    dtSpan.textContent = p.dateStr + " " + p.timeStr;
+    dtSpan.textContent = p.timeStr;
     const delBtn = document.createElement("button");
     delBtn.type = "button";
     delBtn.className = "mini-btn b-red";
     delBtn.style.padding = "2px 6px";
-    delBtn.textContent = "Borrar";
+    delBtn.style.fontSize = "9.5px";
+    delBtn.textContent = "X";
     delBtn.onclick = () => delPhoto(p.id);
     meta.appendChild(dtSpan);
     meta.appendChild(delBtn);
@@ -1140,8 +1435,8 @@
     const inp = document.createElement("input");
     inp.type = "text";
     inp.value = p.partida;
-    inp.style.fontSize = "11px";
-    inp.style.padding = "6px";
+    inp.style.fontSize = "10px";
+    inp.style.padding = "5px 6px";
     inp.oninput = () => updPhotoPart(p.id, inp.value);
     inp.onblur = () => { inp.value = inp.value.toUpperCase(); updPhotoPart(p.id, inp.value); };
     body.appendChild(inp);
@@ -1153,11 +1448,188 @@
     chk.checked = !!p.pair;
     chk.onchange = () => updPhotoPair(p.id, chk.checked);
     lbl.appendChild(chk);
-    lbl.appendChild(document.createTextNode(" 2 fotos en mismo cuadro"));
+    lbl.appendChild(document.createTextNode(" Par en cuadro"));
     body.appendChild(lbl);
 
     d.appendChild(body);
     return d;
+  }
+
+  function openPreviewModal(photoId) {
+    const p = appState.photos.find(x => x.id === photoId);
+    if (!p) return;
+    document.getElementById("previewTitle").textContent = p.partida.toUpperCase();
+    document.getElementById("previewFullImg").src = p.dataUrl;
+    document.getElementById("previewMeta").textContent = `Fecha/Hora: ${p.dateStr} ${p.timeStr} | Bloque: ${p.blockKey}`;
+    document.getElementById("previewModal").classList.add("open");
+  }
+
+  function closePreviewModal(ev) {
+    if (ev && ev.target !== ev.currentTarget) return;
+    document.getElementById("previewModal").classList.remove("open");
+    document.getElementById("previewFullImg").src = "";
+  }
+
+  function setCameraMode(mode) {
+    burstState.mode = mode === "burst" ? "burst" : "single";
+    document.getElementById("btnModeSingle").classList.toggle("active", burstState.mode === "single");
+    document.getElementById("btnModeBurst").classList.toggle("active", burstState.mode === "burst");
+    document.getElementById("btnSnapPhoto").textContent = burstState.mode === "burst" ? "Disparar Ráfaga" : "Tomar 1 Foto";
+    document.getElementById("burstStatus").textContent = burstState.mode === "burst"
+      ? "Modo ráfaga activo: dispara varias fotos seguidas"
+      : "Modo 1 foto activo: captura y cierra automáticamente";
+  }
+
+  async function startBurstStream() {
+    const video = document.getElementById("burstVideo");
+    const st = document.getElementById("burstStatus");
+    stopBurstStream();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      st.textContent = "Cámara en vivo no soportada; usa + Galería.";
+      return;
+    }
+    try {
+      st.textContent = "Iniciando cámara...";
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: burstState.facingMode } },
+        audio: false
+      });
+      burstState.stream = stream;
+      video.srcObject = stream;
+      setCameraMode(burstState.mode);
+    } catch (err) {
+      st.textContent = "No se pudo abrir cámara: " + (err && err.message ? err.message : err);
+    }
+  }
+
+  function stopBurstStream() {
+    if (burstState.stream) {
+      burstState.stream.getTracks().forEach(t => t.stop());
+      burstState.stream = null;
+    }
+    const video = document.getElementById("burstVideo");
+    if (video) video.srcObject = null;
+  }
+
+  async function openBurstModal(blockKey, subIndex, phase) {
+    burstState.blockKey = blockKey;
+    burstState.subIndex = subIndex;
+    burstState.phase = phase;
+    burstState.count = 0;
+    document.getElementById("burstTitle").textContent = "Cámara — 0 tomadas";
+    document.getElementById("burstModal").classList.add("open");
+    await getGPS(true);
+    await startBurstStream();
+  }
+
+  function closeBurstModal(ev) {
+    if (ev && ev.target !== ev.currentTarget) return;
+    stopBurstStream();
+    document.getElementById("burstModal").classList.remove("open");
+    if (burstState.count > 0) {
+      syncTimeFromPhotos();
+      drawPhotoBlocks();
+      refreshAll();
+    }
+  }
+
+  async function switchBurstCamera() {
+    burstState.facingMode = burstState.facingMode === "environment" ? "user" : "environment";
+    await startBurstStream();
+  }
+
+  function renderWatermarkOnCanvas(ctx, w, h, stamp) {
+    const fs = Math.max(15, Math.round(w * 0.022));
+    const site = (document.getElementById("nombreSitio").value || "SITIO").toUpperCase().trim();
+    const cod = (document.getElementById("codigoSiterra").value || "").toUpperCase().trim();
+    const coords = extractCoordsText();
+    const ubigeo = [
+      (document.getElementById("distrito").value || "").toUpperCase().trim(),
+      (document.getElementById("provincia").value || "").toUpperCase().trim(),
+      (document.getElementById("departamento").value || "").toUpperCase().trim()
+    ].filter(Boolean).join(", ");
+
+    const line1 = stamp + (cod ? " | " + cod : "") + (site ? " | " + site : "");
+    const line2 = [coords, ubigeo].filter(Boolean).join(" | ");
+
+    ctx.save();
+    ctx.font = "bold " + fs + "px Arial";
+    ctx.textAlign = "right";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = Math.max(3, Math.round(fs * 0.16));
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.85)";
+    ctx.fillStyle = "#FDE047";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
+    ctx.shadowBlur = 4;
+
+    const marginX = Math.max(14, Math.round(w * 0.015));
+    const marginY = Math.max(14, Math.round(h * 0.02));
+    const yLine2 = h - marginY;
+    const yLine1 = yLine2 - Math.round(fs * 1.25);
+
+    ctx.strokeText(line1, w - marginX, yLine1);
+    ctx.fillText(line1, w - marginX, yLine1);
+
+    if (line2) {
+      ctx.strokeText(line2, w - marginX, yLine2);
+      ctx.fillText(line2, w - marginX, yLine2);
+    }
+    ctx.restore();
+  }
+
+  function appendStampedPhoto(dataUrl, w, h, ts, dateStr, timeStr, blockKey, subIndex, phase) {
+    let partida = "";
+    let auto = false;
+    if (blockKey === "04_ANTES") { partida = "ANTES: " + (appState.ant[subIndex] || "ANTECEDENTE").toUpperCase(); auto = true; }
+    else if (blockKey === "06_TRABAJOS") { partida = (phase === "PROCESO" ? "PROCESO: " : "DESPUÉS: ") + (appState.trab[subIndex] || "TRABAJO").toUpperCase(); auto = true; }
+    else { const fb = FIXED_META.find(x => x.id === blockKey); partida = fb ? fb.def : "EVIDENCIA"; }
+
+    appState.photos.push({
+      id: "p_" + Math.random().toString(36).slice(2, 9),
+      blockKey, subIndex, phase,
+      dataUrl, width: w, height: h,
+      partida, auto, pair: false, ts, dateStr, timeStr
+    });
+  }
+
+  function captureBurstShot() {
+    const video = document.getElementById("burstVideo");
+    const st = document.getElementById("burstStatus");
+    if (!video || !video.videoWidth || !video.videoHeight) {
+      st.textContent = "Espera a que la imagen de cámara cargue...";
+      return;
+    }
+    const maxW = 1200;
+    let w = video.videoWidth, h = video.videoHeight;
+    if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const ctx = c.getContext("2d");
+    ctx.drawImage(video, 0, 0, w, h);
+
+    const now = new Date();
+    const ts = now.getTime();
+    const dateStr = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    const timeStr = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+
+    renderWatermarkOnCanvas(ctx, w, h, dateStr + " " + timeStr);
+    const dataUrl = c.toDataURL("image/jpeg", 0.85);
+
+    appendStampedPhoto(dataUrl, w, h, ts, dateStr, timeStr, burstState.blockKey, burstState.subIndex, burstState.phase);
+    burstState.count += 1;
+    document.getElementById("burstTitle").textContent = `Cámara — ${burstState.count} tomada(s)`;
+    document.getElementById("photoCnt").textContent = appState.photos.length;
+
+    const flash = document.getElementById("burstFlash");
+    flash.classList.add("active");
+    setTimeout(() => flash.classList.remove("active"), 140);
+
+    if (burstState.mode === "single") {
+      closeBurstModal();
+    } else {
+      st.textContent = `Ráfaga: #${burstState.count} guardada (${timeStr})`;
+    }
   }
 
   async function onPhotos(ev, blockKey, subIndex, phase) {
@@ -1170,19 +1642,7 @@
       const timeStr = String(dt.getHours()).padStart(2, "0") + ":" + String(dt.getMinutes()).padStart(2, "0");
       const stamped = await stampImg(f, dateStr + " " + timeStr);
       if (!stamped) { skipped++; continue; }
-      let partida = "";
-      let auto = false;
-      if (blockKey === "04_ANTES") { partida = "ANTES: " + (appState.ant[subIndex] || "ANTECEDENTE").toUpperCase(); auto = true; }
-      else if (blockKey === "06_TRABAJOS") { partida = (phase === "PROCESO" ? "PROCESO: " : "DESPUÉS: ") + (appState.trab[subIndex] || "TRABAJO").toUpperCase(); auto = true; }
-      else { const fb = FIXED_META.find(x => x.id === blockKey); partida = fb ? fb.def : "EVIDENCIA"; }
-      appState.photos.push({
-        id: "p_" + Math.random().toString(36).slice(2, 9),
-        blockKey, subIndex, phase,
-        dataUrl: stamped.dataUrl,
-        width: stamped.width,
-        height: stamped.height,
-        partida, auto, pair: false, ts, dateStr, timeStr
-      });
+      appendStampedPhoto(stamped.dataUrl, stamped.width, stamped.height, ts, dateStr, timeStr, blockKey, subIndex, phase);
     }
     ev.target.value = "";
     if (skipped > 0) alert(`Se omitieron ${skipped} archivo(s) que no pudieron cargarse como imagen.`);
@@ -1204,36 +1664,7 @@
           c.width = w; c.height = h;
           const ctx = c.getContext("2d");
           ctx.drawImage(img, 0, 0, w, h);
-
-          // Marca de agua sin fondo: solo letras con contorno para legibilidad
-          const fs = Math.max(15, Math.round(w * 0.022));
-          const site = (document.getElementById("nombreSitio").value || "SITIO").toUpperCase().trim();
-          const cod = (document.getElementById("codigoSiterra").value || "").toUpperCase().trim();
-          const coords = extractCoordsText();
-
-          const line1 = stamp + (cod ? " | " + cod : "");
-          const line2 = (coords ? coords + " | " : "") + site;
-
-          ctx.font = "bold " + fs + "px Arial";
-          ctx.textAlign = "right";
-          ctx.lineJoin = "round";
-          ctx.lineWidth = Math.max(3, Math.round(fs * 0.16));
-          ctx.strokeStyle = "rgba(0, 0, 0, 0.85)";
-          ctx.fillStyle = "#FDE047";
-          ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
-          ctx.shadowBlur = 4;
-
-          const marginX = Math.max(14, Math.round(w * 0.015));
-          const marginY = Math.max(14, Math.round(h * 0.02));
-          const yLine2 = h - marginY;
-          const yLine1 = yLine2 - Math.round(fs * 1.25);
-
-          ctx.strokeText(line1, w - marginX, yLine1);
-          ctx.fillText(line1, w - marginX, yLine1);
-
-          ctx.strokeText(line2, w - marginX, yLine2);
-          ctx.fillText(line2, w - marginX, yLine2);
-
+          renderWatermarkOnCanvas(ctx, w, h, stamp);
           res({ dataUrl: c.toDataURL("image/jpeg", 0.85), width: w, height: h });
         } finally {
           URL.revokeObjectURL(u);
@@ -1393,12 +1824,12 @@
       }
     }
 
-    const logoTag = LOGO_B64 ? '<img src="' + LOGO_B64 + '" style="max-height:34px;" />' : '<strong>F20</strong>';
+    const logoTag = '<img src="' + LOGO_B64 + '" alt="ATP" style="max-height:36px; max-width:110px; object-fit:contain;" />';
 
     document.getElementById("f20Paper").innerHTML =
       '<table class="f20-tbl">' +
         '<tr><td colspan="12" style="font-size:7px; border:none; border-bottom:1px solid #000;">F20 Mant- Formato de Informe Final de MC</td></tr>' +
-        '<tr><td colspan="3" style="text-align:center; height:40px;">' + logoTag + '</td><td colspan="9" style="text-align:center; font-size:14px; font-weight:800;">INFORME DE EVALUACION<br><span style="font-size:8.5px; color:#C00000;">' + esc(partMain) + '</span></td></tr>' +
+        '<tr><td colspan="3" style="text-align:center; height:42px;">' + logoTag + '</td><td colspan="9" style="text-align:center; font-size:14px; font-weight:800;">INFORME DE EVALUACION<br><span style="font-size:8.5px; color:#C00000;">' + esc(partMain) + '</span></td></tr>' +
         '<tr><td colspan="12" class="sec-bar">I.- INFORMACIÓN DEL SITIO:</td></tr>' +
         '<tr><td colspan="2" class="hdr-red">Nombre del Sitio:</td><td colspan="6" style="text-align:center; font-weight:700;">' + esc(document.getElementById("nombreSitio").value.toUpperCase()) + '</td><td class="hdr-red">Código Siterra:</td><td colspan="3" style="font-weight:700; text-align:center;">' + esc(document.getElementById("codigoSiterra").value.toUpperCase()) + '</td></tr>' +
         '<tr><td colspan="2" class="hdr-red">Dirección:</td><td colspan="10">' + esc(document.getElementById("direccion").value.toUpperCase()) + '</td></tr>' +
@@ -1505,7 +1936,7 @@
     ws.getCell("A1").value = "F20 Mant- Formato de Informe Final de MC";
     ws.getCell("A1").font = { name: "Tahoma", size: 7, color: { argb: "FF000000" } };
 
-    ws.getRow(2).height = 38;
+    ws.getRow(2).height = 42;
     ws.mergeCells("A2:C2");
     ws.mergeCells("D2:L2");
     ws.getCell("D2").value = "INFORME DE EVALUACION\n" + partMain;
@@ -1513,7 +1944,7 @@
 
     if (LOGO_B64) {
       const lid = wb.addImage({ base64: stripBase64(LOGO_B64), extension: "png" });
-      ws.addImage(lid, { tl: { col: 0.25, row: 1.15 }, ext: { width: 115, height: 38 } });
+      ws.addImage(lid, { tl: { col: 0.25, row: 1.12 }, ext: { width: 120, height: 38 } });
     }
 
     let row = 3;
