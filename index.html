@@ -521,6 +521,23 @@
       display: block;
       object-fit: cover;
     }
+    .live-wm-overlay {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      max-width: 82%;
+      text-align: right;
+      background: rgba(0, 0, 0, 0.52);
+      border-radius: 5px;
+      padding: 3px 6px;
+      pointer-events: none;
+      font-family: Arial, sans-serif;
+      font-size: 9.5px;
+      line-height: 1.25;
+      font-weight: 700;
+      color: #FDE047;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+    }
     .burst-flash {
       position: absolute;
       inset: 0;
@@ -590,15 +607,15 @@
         <button class="mini-btn b-amber" type="button" onclick="getGPS()">GPS Automático</button>
       </div>
       <label class="chk-lbl" style="margin-bottom:10px;">
-        <input type="checkbox" id="chkSyncGps" checked /> Sincronizar ubicación GPS (depto, prov, dist, dir y coord) al tomar fotos
+        <input type="checkbox" id="chkSyncGps" checked onchange="updateLiveWatermarkPreview()" /> Sincronizar ubicación GPS (depto, prov, dist, dir y coord) al tomar fotos
       </label>
       <div class="grid2">
-        <div><label>Nombre del Sitio</label><input type="text" id="nombreSitio" placeholder="EJ. NUEVO CHATO GRANDE" oninput="refreshAll()" /></div>
-        <div><label>Código Siterra</label><input type="text" id="codigoSiterra" placeholder="EJ. PE-PIU-5068" oninput="refreshAll()" /></div>
-        <div style="grid-column:1/-1;"><label>Dirección y Coordenadas</label><input type="text" id="direccion" placeholder="DIRECCIÓN + COORDENADAS" oninput="refreshAll()" /></div>
-        <div><label>Distrito</label><input type="text" id="distrito" oninput="refreshAll()" /></div>
-        <div><label>Provincia</label><input type="text" id="provincia" oninput="refreshAll()" /></div>
-        <div><label>Departamento</label><input type="text" id="departamento" oninput="refreshAll()" /></div>
+        <div><label>Nombre del Sitio</label><input type="text" id="nombreSitio" placeholder="EJ. NUEVO CHATO GRANDE" oninput="refreshAll(); updateLiveWatermarkPreview();" /></div>
+        <div><label>Código Siterra</label><input type="text" id="codigoSiterra" placeholder="EJ. PE-PIU-5068" oninput="refreshAll(); updateLiveWatermarkPreview();" /></div>
+        <div style="grid-column:1/-1;"><label>Dirección y Coordenadas</label><input type="text" id="direccion" placeholder="DIRECCIÓN + COORDENADAS" oninput="refreshAll(); updateLiveWatermarkPreview();" /></div>
+        <div><label>Distrito</label><input type="text" id="distrito" oninput="refreshAll(); updateLiveWatermarkPreview();" /></div>
+        <div><label>Provincia</label><input type="text" id="provincia" oninput="refreshAll(); updateLiveWatermarkPreview();" /></div>
+        <div><label>Departamento</label><input type="text" id="departamento" oninput="refreshAll(); updateLiveWatermarkPreview();" /></div>
         <div>
           <label>Tipo de Torre</label>
           <select id="tipoTorre" onchange="refreshAll()">
@@ -744,7 +761,7 @@
   </div>
 </div>
 
-<!-- MODAL ÚNICO DE CÁMARA (1 FOTO / RÁFAGA) -->
+<!-- MODAL ÚNICO DE CÁMARA (1 FOTO / RÁFAGA + MARCA DE AGUA EN TIEMPO REAL) -->
 <div class="modal-backdrop" id="burstModal" onclick="closeBurstModal(event)">
   <div class="modal-box" onclick="event.stopPropagation()">
     <div class="modal-head">
@@ -759,12 +776,13 @@
 
     <div class="burst-video-wrap">
       <video id="burstVideo" autoplay playsinline muted></video>
+      <div class="live-wm-overlay" id="liveWatermarkOverlay"></div>
       <div class="burst-flash" id="burstFlash"></div>
     </div>
 
     <div class="burst-controls">
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="mini-btn b-amber" type="button" id="btnSnapPhoto" onclick="captureBurstShot()">Tomar Foto</button>
+        <button class="mini-btn b-amber" type="button" id="btnSnapPhoto" onclick="captureBurstShot()">Tomar 1 Foto</button>
         <button class="mini-btn b-cyan" type="button" onclick="switchBurstCamera()">Cambiar Cámara</button>
       </div>
       <span id="burstStatus" style="font-size:11px; font-weight:700; color:#CBD5E1;">Listo</span>
@@ -775,41 +793,88 @@
 <script>
   function buildAtpLogoDataUrl() {
     const c = document.createElement("canvas");
-    c.width = 240;
-    c.height = 76;
+    c.width = 440;
+    c.height = 170;
     const ctx = c.getContext("2d");
 
     ctx.fillStyle = "#FFFFFF";
     ctx.fillRect(0, 0, c.width, c.height);
 
-    ctx.fillStyle = "#0F172A";
+    // Arcos rojos de señal sobre la 't'
+    const arcX = 152;
+    const arcY = 46;
+    ctx.strokeStyle = "#C81E2B";
+    ctx.lineCap = "round";
+    [14, 24, 34].forEach((r, idx) => {
+      ctx.lineWidth = 4.5 - idx * 0.4;
+      ctx.beginPath();
+      ctx.arc(arcX, arcY, r, Math.PI * 1.16, Math.PI * 1.84);
+      ctx.stroke();
+    });
+
+    // 'a' gris oscuro
+    ctx.fillStyle = "#525252";
+    ctx.font = "italic 400 104px Arial, Helvetica, sans-serif";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText("a", 22, 108);
+
+    // 't' roja estilizada
+    ctx.fillStyle = "#C81E2B";
     ctx.beginPath();
-    ctx.moveTo(14, 62);
-    ctx.lineTo(38, 14);
-    ctx.lineTo(62, 62);
-    ctx.lineTo(50, 62);
-    ctx.lineTo(38, 36);
-    ctx.lineTo(26, 62);
+    ctx.moveTo(132, 48);
+    ctx.lineTo(164, 48);
+    ctx.lineTo(158, 62);
+    ctx.lineTo(176, 62);
+    ctx.lineTo(172, 73);
+    ctx.lineTo(154, 73);
+    ctx.lineTo(146, 98);
+    ctx.quadraticCurveTo(144, 104, 152, 104);
+    ctx.lineTo(160, 104);
+    ctx.lineTo(157, 112);
+    ctx.lineTo(142, 112);
+    ctx.quadraticCurveTo(128, 112, 132, 97);
+    ctx.lineTo(140, 73);
+    ctx.lineTo(126, 73);
+    ctx.lineTo(130, 62);
+    ctx.lineTo(143, 62);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = "#C00000";
+    // 'p' gris oscuro con trazo inferior extendido
+    ctx.fillStyle = "#525252";
+    ctx.font = "italic 400 104px Arial, Helvetica, sans-serif";
+    ctx.fillText("p", 168, 108);
     ctx.beginPath();
-    ctx.moveTo(29, 44);
-    ctx.lineTo(47, 44);
-    ctx.lineTo(51, 51);
-    ctx.lineTo(25, 51);
+    ctx.moveTo(179, 105);
+    ctx.lineTo(192, 105);
+    ctx.lineTo(183, 134);
+    ctx.lineTo(170, 134);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = "#0F172A";
-    ctx.font = "900 34px Arial, sans-serif";
-    ctx.textBaseline = "middle";
-    ctx.fillText("ATP", 74, 34);
+    // Subíndice TM
+    ctx.font = "600 13px Arial, Helvetica, sans-serif";
+    ctx.fillText("TM", 232, 116);
 
-    ctx.fillStyle = "#C00000";
-    ctx.font = "700 10px Arial, sans-serif";
-    ctx.fillText("AMERICAN TOWER PERÚ", 75, 57);
+    // Texto inferior izquierdo: ANDEAN TELECOM PARTNERS
+    ctx.fillStyle = "#4A4A4A";
+    ctx.font = "italic 500 15px Arial, Helvetica, sans-serif";
+    ctx.fillText("ANDEAN", 24, 141);
+    ctx.fillText("TELECOM PARTNERS", 24, 159);
+
+    // Separador vertical
+    ctx.strokeStyle = "#4A4A4A";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(214, 128);
+    ctx.lineTo(214, 161);
+    ctx.stroke();
+
+    // Texto inferior derecho: DIGITAL INFRASTRUCTURE
+    ctx.fillStyle = "#C81E2B";
+    ctx.font = "italic 700 15px Arial, Helvetica, sans-serif";
+    ctx.fillText("DIGITAL", 228, 141);
+    ctx.fillText("INFRASTRUCTURE", 228, 159);
 
     return c.toDataURL("image/png");
   }
@@ -902,7 +967,8 @@
     blockKey: null,
     subIndex: 0,
     phase: "GEN",
-    count: 0
+    count: 0,
+    overlayTimer: null
   };
 
   function todayISO() {
@@ -935,6 +1001,35 @@
     return "";
   }
 
+  function getCurrentStampText() {
+    const now = new Date();
+    const dateStr = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    const timeStr = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0") + ":" + String(now.getSeconds()).padStart(2, "0");
+    return dateStr + " " + timeStr;
+  }
+
+  function getWatermarkLines(stamp) {
+    const site = (document.getElementById("nombreSitio").value || "SITIO").toUpperCase().trim();
+    const cod = (document.getElementById("codigoSiterra").value || "").toUpperCase().trim();
+    const coords = extractCoordsText();
+    const ubigeo = [
+      (document.getElementById("distrito").value || "").toUpperCase().trim(),
+      (document.getElementById("provincia").value || "").toUpperCase().trim(),
+      (document.getElementById("departamento").value || "").toUpperCase().trim()
+    ].filter(Boolean).join(", ");
+
+    const line1 = stamp + (cod ? " | " + cod : "") + (site ? " | " + site : "");
+    const line2 = [coords, ubigeo].filter(Boolean).join(" | ");
+    return { line1, line2 };
+  }
+
+  function updateLiveWatermarkPreview() {
+    const el = document.getElementById("liveWatermarkOverlay");
+    if (!el) return;
+    const { line1, line2 } = getWatermarkLines(getCurrentStampText());
+    el.innerHTML = esc(line1) + (line2 ? "<br>" + esc(line2) : "");
+  }
+
   function init() {
     const t = todayISO();
     document.getElementById("fechaAsignacion").value = t;
@@ -944,6 +1039,7 @@
     drawTrab();
     drawPhotoBlocks();
     refreshAll();
+    updateLiveWatermarkPreview();
     setTimeout(fitSheet, 120);
     window.addEventListener("resize", () => {
       if (document.getElementById("p3").classList.contains("active")) fitSheet();
@@ -1060,10 +1156,9 @@
           dirEl.value = `${baseAddr} (COORD. ${coordStr})`;
         }
       }
-    } catch (_) {
-      // Si no hay red o el geocodificador no responde, se conservan las coordenadas exactas
-    }
+    } catch (_) {}
     refreshAll();
+    updateLiveWatermarkPreview();
   }
 
   function getGPS(syncFromPhoto = false) {
@@ -1081,6 +1176,7 @@
           } else {
             appState.gps = lat.toFixed(6) + ", " + lon.toFixed(6);
             refreshAll();
+            updateLiveWatermarkPreview();
           }
           resolve(appState.gps);
         },
@@ -1496,6 +1592,9 @@
       });
       burstState.stream = stream;
       video.srcObject = stream;
+      updateLiveWatermarkPreview();
+      if (burstState.overlayTimer) clearInterval(burstState.overlayTimer);
+      burstState.overlayTimer = setInterval(updateLiveWatermarkPreview, 1000);
       setCameraMode(burstState.mode);
     } catch (err) {
       st.textContent = "No se pudo abrir cámara: " + (err && err.message ? err.message : err);
@@ -1503,6 +1602,10 @@
   }
 
   function stopBurstStream() {
+    if (burstState.overlayTimer) {
+      clearInterval(burstState.overlayTimer);
+      burstState.overlayTimer = null;
+    }
     if (burstState.stream) {
       burstState.stream.getTracks().forEach(t => t.stop());
       burstState.stream = null;
@@ -1517,6 +1620,7 @@
     burstState.phase = phase;
     burstState.count = 0;
     document.getElementById("burstTitle").textContent = "Cámara — 0 tomadas";
+    updateLiveWatermarkPreview();
     document.getElementById("burstModal").classList.add("open");
     await getGPS(true);
     await startBurstStream();
@@ -1539,40 +1643,42 @@
   }
 
   function renderWatermarkOnCanvas(ctx, w, h, stamp) {
-    const fs = Math.max(15, Math.round(w * 0.022));
-    const site = (document.getElementById("nombreSitio").value || "SITIO").toUpperCase().trim();
-    const cod = (document.getElementById("codigoSiterra").value || "").toUpperCase().trim();
-    const coords = extractCoordsText();
-    const ubigeo = [
-      (document.getElementById("distrito").value || "").toUpperCase().trim(),
-      (document.getElementById("provincia").value || "").toUpperCase().trim(),
-      (document.getElementById("departamento").value || "").toUpperCase().trim()
-    ].filter(Boolean).join(", ");
-
-    const line1 = stamp + (cod ? " | " + cod : "") + (site ? " | " + site : "");
-    const line2 = [coords, ubigeo].filter(Boolean).join(" | ");
+    const fs = Math.max(10, Math.round(w * 0.014));
+    const { line1, line2 } = getWatermarkLines(stamp);
 
     ctx.save();
-    ctx.font = "bold " + fs + "px Arial";
+    ctx.font = "bold " + fs + "px Arial, sans-serif";
     ctx.textAlign = "right";
+    ctx.textBaseline = "bottom";
+
+    const marginX = Math.max(10, Math.round(w * 0.014));
+    const marginY = Math.max(10, Math.round(h * 0.016));
+    const lineH = Math.round(fs * 1.25);
+
+    const w1 = ctx.measureText(line1).width;
+    const w2 = line2 ? ctx.measureText(line2).width : 0;
+    const boxW = Math.max(w1, w2) + Math.round(fs * 0.8);
+    const boxH = (line2 ? lineH * 2 : lineH) + Math.round(fs * 0.45);
+    const boxX = w - marginX - boxW + Math.round(fs * 0.4);
+    const boxY = h - marginY - boxH + Math.round(fs * 0.25);
+
+    ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
+    ctx.fillRect(boxX, boxY, boxW, boxH);
+
     ctx.lineJoin = "round";
-    ctx.lineWidth = Math.max(3, Math.round(fs * 0.16));
+    ctx.lineWidth = Math.max(2, Math.round(fs * 0.14));
     ctx.strokeStyle = "rgba(0, 0, 0, 0.85)";
     ctx.fillStyle = "#FDE047";
-    ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
-    ctx.shadowBlur = 4;
 
-    const marginX = Math.max(14, Math.round(w * 0.015));
-    const marginY = Math.max(14, Math.round(h * 0.02));
-    const yLine2 = h - marginY;
-    const yLine1 = yLine2 - Math.round(fs * 1.25);
-
-    ctx.strokeText(line1, w - marginX, yLine1);
-    ctx.fillText(line1, w - marginX, yLine1);
-
+    const yBottom = h - marginY;
     if (line2) {
-      ctx.strokeText(line2, w - marginX, yLine2);
-      ctx.fillText(line2, w - marginX, yLine2);
+      ctx.strokeText(line2, w - marginX, yBottom);
+      ctx.fillText(line2, w - marginX, yBottom);
+      ctx.strokeText(line1, w - marginX, yBottom - lineH);
+      ctx.fillText(line1, w - marginX, yBottom - lineH);
+    } else {
+      ctx.strokeText(line1, w - marginX, yBottom);
+      ctx.fillText(line1, w - marginX, yBottom);
     }
     ctx.restore();
   }
@@ -1734,6 +1840,7 @@
     document.getElementById("duracionTxt").value = "SIN FOTOS";
     drawPhotoBlocks();
     refreshAll();
+    updateLiveWatermarkPreview();
   }
 
   function groupList(list) {
@@ -1824,12 +1931,12 @@
       }
     }
 
-    const logoTag = '<img src="' + LOGO_B64 + '" alt="ATP" style="max-height:36px; max-width:110px; object-fit:contain;" />';
+    const logoTag = '<img src="' + LOGO_B64 + '" alt="ATP" style="max-height:46px; max-width:130px; object-fit:contain;" />';
 
     document.getElementById("f20Paper").innerHTML =
       '<table class="f20-tbl">' +
         '<tr><td colspan="12" style="font-size:7px; border:none; border-bottom:1px solid #000;">F20 Mant- Formato de Informe Final de MC</td></tr>' +
-        '<tr><td colspan="3" style="text-align:center; height:42px;">' + logoTag + '</td><td colspan="9" style="text-align:center; font-size:14px; font-weight:800;">INFORME DE EVALUACION<br><span style="font-size:8.5px; color:#C00000;">' + esc(partMain) + '</span></td></tr>' +
+        '<tr><td colspan="3" style="text-align:center; height:50px;">' + logoTag + '</td><td colspan="9" style="text-align:center; font-size:14px; font-weight:800;">INFORME DE EVALUACION<br><span style="font-size:8.5px; color:#C00000;">' + esc(partMain) + '</span></td></tr>' +
         '<tr><td colspan="12" class="sec-bar">I.- INFORMACIÓN DEL SITIO:</td></tr>' +
         '<tr><td colspan="2" class="hdr-red">Nombre del Sitio:</td><td colspan="6" style="text-align:center; font-weight:700;">' + esc(document.getElementById("nombreSitio").value.toUpperCase()) + '</td><td class="hdr-red">Código Siterra:</td><td colspan="3" style="font-weight:700; text-align:center;">' + esc(document.getElementById("codigoSiterra").value.toUpperCase()) + '</td></tr>' +
         '<tr><td colspan="2" class="hdr-red">Dirección:</td><td colspan="10">' + esc(document.getElementById("direccion").value.toUpperCase()) + '</td></tr>' +
@@ -1936,7 +2043,7 @@
     ws.getCell("A1").value = "F20 Mant- Formato de Informe Final de MC";
     ws.getCell("A1").font = { name: "Tahoma", size: 7, color: { argb: "FF000000" } };
 
-    ws.getRow(2).height = 42;
+    ws.getRow(2).height = 46;
     ws.mergeCells("A2:C2");
     ws.mergeCells("D2:L2");
     ws.getCell("D2").value = "INFORME DE EVALUACION\n" + partMain;
@@ -1944,7 +2051,7 @@
 
     if (LOGO_B64) {
       const lid = wb.addImage({ base64: stripBase64(LOGO_B64), extension: "png" });
-      ws.addImage(lid, { tl: { col: 0.25, row: 1.12 }, ext: { width: 120, height: 38 } });
+      ws.addImage(lid, { tl: { col: 0.2, row: 1.08 }, ext: { width: 132, height: 50 } });
     }
 
     let row = 3;
