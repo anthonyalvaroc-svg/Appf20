@@ -445,30 +445,30 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 9, 13, 0.88);
+      background: rgba(5, 9, 13, 0.92);
       z-index: 999;
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 12px;
+      padding: 10px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
       width: 100%;
-      max-width: 640px;
-      max-height: 92vh;
+      max-width: 680px;
+      max-height: 95vh;
       overflow-y: auto;
       background: var(--bg-card);
       border: 1px solid var(--border-soft);
       border-radius: 16px;
-      padding: 14px;
+      padding: 12px;
     }
     .modal-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .modal-title {
       font-size: 13px;
@@ -484,29 +484,6 @@
       display: block;
       margin-bottom: 10px;
     }
-    .cam-mode-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: var(--bg-main);
-      padding: 5px;
-      border-radius: 10px;
-      margin-bottom: 10px;
-    }
-    .cam-mode-btn {
-      border: none;
-      background: transparent;
-      color: #CBD5E1;
-      border-radius: 8px;
-      padding: 8px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .cam-mode-btn.active {
-      background: var(--accent);
-      color: #05110D;
-    }
     .burst-video-wrap {
       position: relative;
       width: 100%;
@@ -517,7 +494,8 @@
     }
     .burst-video-wrap video {
       width: 100%;
-      max-height: 52vh;
+      height: 62vh;
+      max-height: 64vh;
       display: block;
       object-fit: cover;
     }
@@ -525,17 +503,18 @@
       position: absolute;
       right: 8px;
       bottom: 8px;
-      max-width: 82%;
+      max-width: 94%;
       text-align: right;
-      background: rgba(0, 0, 0, 0.52);
+      background: rgba(0, 0, 0, 0.55);
       border-radius: 5px;
       padding: 3px 6px;
       pointer-events: none;
       font-family: Arial, sans-serif;
-      font-size: 9.5px;
+      font-size: 9px;
       line-height: 1.25;
       font-weight: 700;
       color: #FDE047;
+      white-space: nowrap;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
     }
     .burst-flash {
@@ -548,11 +527,32 @@
     }
     .burst-flash.active { opacity: 1; }
     .burst-controls {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto;
       gap: 8px;
-      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
+    }
+    .btn-snap-main {
+      background: var(--accent);
+      color: #05110D;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-cam-switch {
+      background: var(--accent-sec);
+      color: #041318;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     @media print {
@@ -761,17 +761,12 @@
   </div>
 </div>
 
-<!-- MODAL ÚNICO DE CÁMARA (1 FOTO / RÁFAGA + MARCA DE AGUA EN TIEMPO REAL) -->
+<!-- MODAL ÚNICO DE CÁMARA -->
 <div class="modal-backdrop" id="burstModal" onclick="closeBurstModal(event)">
   <div class="modal-box" onclick="event.stopPropagation()">
     <div class="modal-head">
       <span class="modal-title" id="burstTitle">Cámara — 0 tomadas</span>
       <button class="mini-btn b-red" type="button" onclick="closeBurstModal()">Cerrar</button>
-    </div>
-
-    <div class="cam-mode-bar">
-      <button class="cam-mode-btn active" type="button" id="btnModeSingle" onclick="setCameraMode('single')">1 Foto</button>
-      <button class="cam-mode-btn" type="button" id="btnModeBurst" onclick="setCameraMode('burst')">Ráfaga</button>
     </div>
 
     <div class="burst-video-wrap">
@@ -781,100 +776,85 @@
     </div>
 
     <div class="burst-controls">
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="mini-btn b-amber" type="button" id="btnSnapPhoto" onclick="captureBurstShot()">Tomar 1 Foto</button>
-        <button class="mini-btn b-cyan" type="button" onclick="switchBurstCamera()">Cambiar Cámara</button>
-      </div>
-      <span id="burstStatus" style="font-size:11px; font-weight:700; color:#CBD5E1;">Listo</span>
+      <button class="btn-snap-main" type="button" id="btnSnapPhoto" onclick="captureBurstShot()">Tomar Foto</button>
+      <button class="btn-cam-switch" type="button" onclick="switchBurstCamera()">Cambiar Cámara</button>
     </div>
+    <div id="burstStatus" style="margin-top:6px; font-size:11px; font-weight:700; color:#CBD5E1;">Listo</div>
   </div>
 </div>
 
 <script>
   function buildAtpLogoDataUrl() {
     const c = document.createElement("canvas");
-    c.width = 440;
-    c.height = 170;
+    c.width = 420;
+    c.height = 175;
     const ctx = c.getContext("2d");
 
     ctx.fillStyle = "#FFFFFF";
     ctx.fillRect(0, 0, c.width, c.height);
 
-    // Arcos rojos de señal sobre la 't'
-    const arcX = 152;
-    const arcY = 46;
-    ctx.strokeStyle = "#C81E2B";
+    const red = "#C81E2B";
+    const gray = "#595959";
+
+    // Arcos rojos superiores centrados sobre la 't'
+    const arcX = 162;
+    const arcY = 44;
+    ctx.strokeStyle = red;
     ctx.lineCap = "round";
-    [14, 24, 34].forEach((r, idx) => {
-      ctx.lineWidth = 4.5 - idx * 0.4;
+    [13, 22, 31].forEach((r, idx) => {
+      ctx.lineWidth = 4.2 - idx * 0.35;
       ctx.beginPath();
-      ctx.arc(arcX, arcY, r, Math.PI * 1.16, Math.PI * 1.84);
+      ctx.arc(arcX, arcY, r, Math.PI * 1.18, Math.PI * 1.82);
       ctx.stroke();
     });
 
-    // 'a' gris oscuro
-    ctx.fillStyle = "#525252";
-    ctx.font = "italic 400 104px Arial, Helvetica, sans-serif";
+    // 'a' geométrica limpia (sin estirar)
+    ctx.fillStyle = gray;
+    ctx.font = "400 94px 'Segoe UI', Arial, sans-serif";
     ctx.textBaseline = "alphabetic";
-    ctx.fillText("a", 22, 108);
+    ctx.fillText("a", 34, 106);
 
-    // 't' roja estilizada
-    ctx.fillStyle = "#C81E2B";
+    // 't' roja proporcional
+    ctx.fillStyle = red;
+    ctx.fillRect(156, 48, 12, 60);
+    ctx.fillRect(138, 63, 46, 10);
     ctx.beginPath();
-    ctx.moveTo(132, 48);
-    ctx.lineTo(164, 48);
-    ctx.lineTo(158, 62);
-    ctx.lineTo(176, 62);
-    ctx.lineTo(172, 73);
-    ctx.lineTo(154, 73);
-    ctx.lineTo(146, 98);
-    ctx.quadraticCurveTo(144, 104, 152, 104);
-    ctx.lineTo(160, 104);
-    ctx.lineTo(157, 112);
-    ctx.lineTo(142, 112);
-    ctx.quadraticCurveTo(128, 112, 132, 97);
-    ctx.lineTo(140, 73);
-    ctx.lineTo(126, 73);
-    ctx.lineTo(130, 62);
-    ctx.lineTo(143, 62);
+    ctx.moveTo(156, 102);
+    ctx.lineTo(182, 102);
+    ctx.lineTo(179, 110);
+    ctx.lineTo(156, 110);
     ctx.closePath();
     ctx.fill();
 
-    // 'p' gris oscuro con trazo inferior extendido
-    ctx.fillStyle = "#525252";
-    ctx.font = "italic 400 104px Arial, Helvetica, sans-serif";
-    ctx.fillText("p", 168, 108);
-    ctx.beginPath();
-    ctx.moveTo(179, 105);
-    ctx.lineTo(192, 105);
-    ctx.lineTo(183, 134);
-    ctx.lineTo(170, 134);
-    ctx.closePath();
-    ctx.fill();
+    // 'p' proporcional con trazo inferior extendido
+    ctx.fillStyle = gray;
+    ctx.font = "400 94px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText("p", 188, 106);
+    ctx.fillRect(190, 98, 11, 34);
 
     // Subíndice TM
-    ctx.font = "600 13px Arial, Helvetica, sans-serif";
-    ctx.fillText("TM", 232, 116);
+    ctx.font = "700 12px Arial, sans-serif";
+    ctx.fillText("TM", 244, 112);
 
     // Texto inferior izquierdo: ANDEAN TELECOM PARTNERS
-    ctx.fillStyle = "#4A4A4A";
-    ctx.font = "italic 500 15px Arial, Helvetica, sans-serif";
-    ctx.fillText("ANDEAN", 24, 141);
-    ctx.fillText("TELECOM PARTNERS", 24, 159);
+    ctx.fillStyle = gray;
+    ctx.font = "italic 600 14px Arial, sans-serif";
+    ctx.fillText("ANDEAN", 36, 145);
+    ctx.fillText("TELECOM PARTNERS", 36, 163);
 
     // Separador vertical
-    ctx.strokeStyle = "#4A4A4A";
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = gray;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(214, 128);
-    ctx.lineTo(214, 161);
+    ctx.moveTo(214, 132);
+    ctx.lineTo(214, 165);
     ctx.stroke();
 
     // Texto inferior derecho: DIGITAL INFRASTRUCTURE
-    ctx.fillStyle = "#C81E2B";
-    ctx.font = "italic 700 15px Arial, Helvetica, sans-serif";
-    ctx.fillText("DIGITAL", 228, 141);
-    ctx.fillText("INFRASTRUCTURE", 228, 159);
+    ctx.fillStyle = red;
+    ctx.font = "italic 700 14px Arial, sans-serif";
+    ctx.fillText("DIGITAL", 226, 145);
+    ctx.fillText("INFRASTRUCTURE", 226, 163);
 
     return c.toDataURL("image/png");
   }
@@ -963,7 +943,6 @@
   const burstState = {
     stream: null,
     facingMode: "environment",
-    mode: "single",
     blockKey: null,
     subIndex: 0,
     phase: "GEN",
@@ -985,18 +964,14 @@
     return cleaned || fallback;
   }
 
-  function extractCoordsText() {
+  function extractCoordsNumbers() {
     if (appState.gps && appState.gps.trim()) {
-      return "COORD. " + appState.gps.trim();
+      return appState.gps.trim();
     }
     const dir = (document.getElementById("direccion").value || "").trim();
-    const coordMatch = dir.match(/COORD\.?\s*[-+]?\d{1,2}\.\d+\s*,\s*[-+]?\d{1,3}\.\d+/i);
-    if (coordMatch) {
-      return coordMatch[0].toUpperCase().replace(/^COORD\s*/i, "COORD. ");
-    }
     const pairMatch = dir.match(/[-+]?\d{1,2}\.\d{3,}\s*,\s*[-+]?\d{1,3}\.\d{3,}/);
     if (pairMatch) {
-      return "COORD. " + pairMatch[0].trim();
+      return pairMatch[0].trim();
     }
     return "";
   }
@@ -1011,15 +986,14 @@
   function getWatermarkLines(stamp) {
     const site = (document.getElementById("nombreSitio").value || "SITIO").toUpperCase().trim();
     const cod = (document.getElementById("codigoSiterra").value || "").toUpperCase().trim();
-    const coords = extractCoordsText();
-    const ubigeo = [
-      (document.getElementById("distrito").value || "").toUpperCase().trim(),
-      (document.getElementById("provincia").value || "").toUpperCase().trim(),
-      (document.getElementById("departamento").value || "").toUpperCase().trim()
-    ].filter(Boolean).join(", ");
+    const coords = extractCoordsNumbers();
+
+    const dist = (document.getElementById("distrito").value || "").toUpperCase().trim();
+    const prov = (document.getElementById("provincia").value || "").toUpperCase().trim();
+    const lugar = [dist, prov].filter(Boolean).join(", ");
 
     const line1 = stamp + (cod ? " | " + cod : "") + (site ? " | " + site : "");
-    const line2 = [coords, ubigeo].filter(Boolean).join(" | ");
+    const line2 = [coords, lugar].filter(Boolean).join(" | ");
     return { line1, line2 };
   }
 
@@ -1128,11 +1102,9 @@
     const depEl = document.getElementById("departamento");
 
     if (!dirEl.value.trim()) {
-      dirEl.value = "COORD. " + coordStr;
-    } else if (!dirEl.value.toUpperCase().includes("COORD.")) {
-      dirEl.value = dirEl.value.trim() + " (COORD. " + coordStr + ")";
+      dirEl.value = coordStr;
     } else if (forceOverwrite) {
-      dirEl.value = dirEl.value.replace(/COORD\.?\s*[-+]?\d{1,2}\.\d+\s*,\s*[-+]?\d{1,3}\.\d+/i, "COORD. " + coordStr);
+      dirEl.value = dirEl.value.replace(/\(?\s*COORD\.?\s*[-+]?\d{1,2}\.\d+\s*,\s*[-+]?\d{1,3}\.\d+\s*\)?/i, coordStr);
     }
 
     try {
@@ -1151,9 +1123,8 @@
         if (provinciaVal && (forceOverwrite || !provEl.value.trim())) provEl.value = provinciaVal;
         if (departamentoVal && (forceOverwrite || !depEl.value.trim())) depEl.value = departamentoVal;
 
-        const baseAddr = roadVal || (data.display_name ? data.display_name.split(",").slice(0, 2).join(", ").toUpperCase() : "");
-        if (baseAddr && (forceOverwrite || !dirEl.value.trim() || dirEl.value.trim().startsWith("COORD."))) {
-          dirEl.value = `${baseAddr} (COORD. ${coordStr})`;
+        if (roadVal && (forceOverwrite || !dirEl.value.trim() || dirEl.value.trim() === coordStr)) {
+          dirEl.value = `${roadVal} (${coordStr})`;
         }
       }
     } catch (_) {}
@@ -1566,16 +1537,6 @@
     document.getElementById("previewFullImg").src = "";
   }
 
-  function setCameraMode(mode) {
-    burstState.mode = mode === "burst" ? "burst" : "single";
-    document.getElementById("btnModeSingle").classList.toggle("active", burstState.mode === "single");
-    document.getElementById("btnModeBurst").classList.toggle("active", burstState.mode === "burst");
-    document.getElementById("btnSnapPhoto").textContent = burstState.mode === "burst" ? "Disparar Ráfaga" : "Tomar 1 Foto";
-    document.getElementById("burstStatus").textContent = burstState.mode === "burst"
-      ? "Modo ráfaga activo: dispara varias fotos seguidas"
-      : "Modo 1 foto activo: captura y cierra automáticamente";
-  }
-
   async function startBurstStream() {
     const video = document.getElementById("burstVideo");
     const st = document.getElementById("burstStatus");
@@ -1595,7 +1556,7 @@
       updateLiveWatermarkPreview();
       if (burstState.overlayTimer) clearInterval(burstState.overlayTimer);
       burstState.overlayTimer = setInterval(updateLiveWatermarkPreview, 1000);
-      setCameraMode(burstState.mode);
+      st.textContent = "Listo para tomar fotos";
     } catch (err) {
       st.textContent = "No se pudo abrir cámara: " + (err && err.message ? err.message : err);
     }
@@ -1643,7 +1604,7 @@
   }
 
   function renderWatermarkOnCanvas(ctx, w, h, stamp) {
-    const fs = Math.max(10, Math.round(w * 0.014));
+    const fs = Math.max(10, Math.round(w * 0.0135));
     const { line1, line2 } = getWatermarkLines(stamp);
 
     ctx.save();
@@ -1657,12 +1618,12 @@
 
     const w1 = ctx.measureText(line1).width;
     const w2 = line2 ? ctx.measureText(line2).width : 0;
-    const boxW = Math.max(w1, w2) + Math.round(fs * 0.8);
-    const boxH = (line2 ? lineH * 2 : lineH) + Math.round(fs * 0.45);
-    const boxX = w - marginX - boxW + Math.round(fs * 0.4);
-    const boxY = h - marginY - boxH + Math.round(fs * 0.25);
+    const boxW = Math.max(w1, w2) + Math.round(fs * 0.75);
+    const boxH = (line2 ? lineH * 2 : lineH) + Math.round(fs * 0.42);
+    const boxX = w - marginX - boxW + Math.round(fs * 0.38);
+    const boxY = h - marginY - boxH + Math.round(fs * 0.24);
 
-    ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
     ctx.fillRect(boxX, boxY, boxW, boxH);
 
     ctx.lineJoin = "round";
@@ -1731,11 +1692,7 @@
     flash.classList.add("active");
     setTimeout(() => flash.classList.remove("active"), 140);
 
-    if (burstState.mode === "single") {
-      closeBurstModal();
-    } else {
-      st.textContent = `Ráfaga: #${burstState.count} guardada (${timeStr})`;
-    }
+    st.textContent = `Foto #${burstState.count} guardada (${timeStr})`;
   }
 
   async function onPhotos(ev, blockKey, subIndex, phase) {
@@ -1931,12 +1888,12 @@
       }
     }
 
-    const logoTag = '<img src="' + LOGO_B64 + '" alt="ATP" style="max-height:46px; max-width:130px; object-fit:contain;" />';
+    const logoTag = '<img src="' + LOGO_B64 + '" alt="ATP" style="height:46px; width:auto; max-width:126px; object-fit:contain;" />';
 
     document.getElementById("f20Paper").innerHTML =
       '<table class="f20-tbl">' +
         '<tr><td colspan="12" style="font-size:7px; border:none; border-bottom:1px solid #000;">F20 Mant- Formato de Informe Final de MC</td></tr>' +
-        '<tr><td colspan="3" style="text-align:center; height:50px;">' + logoTag + '</td><td colspan="9" style="text-align:center; font-size:14px; font-weight:800;">INFORME DE EVALUACION<br><span style="font-size:8.5px; color:#C00000;">' + esc(partMain) + '</span></td></tr>' +
+        '<tr><td colspan="3" style="text-align:center; height:52px;">' + logoTag + '</td><td colspan="9" style="text-align:center; font-size:14px; font-weight:800;">INFORME DE EVALUACION<br><span style="font-size:8.5px; color:#C00000;">' + esc(partMain) + '</span></td></tr>' +
         '<tr><td colspan="12" class="sec-bar">I.- INFORMACIÓN DEL SITIO:</td></tr>' +
         '<tr><td colspan="2" class="hdr-red">Nombre del Sitio:</td><td colspan="6" style="text-align:center; font-weight:700;">' + esc(document.getElementById("nombreSitio").value.toUpperCase()) + '</td><td class="hdr-red">Código Siterra:</td><td colspan="3" style="font-weight:700; text-align:center;">' + esc(document.getElementById("codigoSiterra").value.toUpperCase()) + '</td></tr>' +
         '<tr><td colspan="2" class="hdr-red">Dirección:</td><td colspan="10">' + esc(document.getElementById("direccion").value.toUpperCase()) + '</td></tr>' +
@@ -2043,7 +2000,7 @@
     ws.getCell("A1").value = "F20 Mant- Formato de Informe Final de MC";
     ws.getCell("A1").font = { name: "Tahoma", size: 7, color: { argb: "FF000000" } };
 
-    ws.getRow(2).height = 46;
+    ws.getRow(2).height = 48;
     ws.mergeCells("A2:C2");
     ws.mergeCells("D2:L2");
     ws.getCell("D2").value = "INFORME DE EVALUACION\n" + partMain;
@@ -2051,7 +2008,8 @@
 
     if (LOGO_B64) {
       const lid = wb.addImage({ base64: stripBase64(LOGO_B64), extension: "png" });
-      ws.addImage(lid, { tl: { col: 0.2, row: 1.08 }, ext: { width: 132, height: 50 } });
+      const logoDims = fitDims(420, 175, 118, 48);
+      ws.addImage(lid, { tl: { col: 0.3, row: 1.08 }, ext: logoDims });
     }
 
     let row = 3;
