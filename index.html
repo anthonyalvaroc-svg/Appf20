@@ -2,13 +2,14 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes" />
   <meta name="theme-color" content="#0B1115" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <title>F20 Field Capture Pro - Informe de Evaluación</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <style>
     :root {
       --bg-main: #0B1115;
@@ -255,8 +256,10 @@
       background: #334155;
       border-radius: 14px;
       padding: 12px;
-      overflow: auto;
-      max-height: 72vh;
+      overflow-x: auto;
+      overflow-y: visible;
+      max-height: none;
+      -webkit-overflow-scrolling: touch;
     }
     .f20-paper {
       width: 780px;
@@ -389,12 +392,111 @@
     .b-green { background: var(--ok-dark); color: #FFF; }
     .b-red { background: var(--danger); color: #FFF; }
     .b-dark { background: var(--bg-card-2); color: #FFF; border: 1px solid var(--border-soft); }
-    .dyn-line { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+    .proj-strip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .proj-pill {
+      border: 1px solid var(--border-soft);
+      background: var(--bg-card-2);
+      color: #CBD5E1;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .proj-pill.active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--accent);
+      color: #FFF;
+    }
+    .proj-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #475569;
+      flex-shrink: 0;
+    }
+    .proj-pill.has-data .proj-dot { background: var(--accent-sec); }
+    .proj-pill.active .proj-dot { background: var(--accent); }
+    .proj-sub-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .proj-pill.active .proj-sub-lbl { color: #A7F3D0; }
+    .proj-del-x {
+      margin-left: 2px;
+      background: rgba(225, 29, 72, 0.22);
+      color: #FDA4AF;
+      border: none;
+      border-radius: 6px;
+      padding: 1px 5px;
+      font-size: 10px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-add-proj {
+      margin-left: auto;
+      border: 1px dashed var(--accent);
+      background: rgba(16, 185, 129, 0.10);
+      color: var(--accent);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-add-proj:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      border-color: var(--border-soft);
+      color: var(--muted);
+      background: transparent;
+    }
+
+    .dyn-line { display: flex; gap: 6px; align-items: flex-start; margin-bottom: 8px; }
+    .auto-ta {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-main);
+      color: #FFF;
+      font-size: 13px;
+      font-family: inherit;
+      line-height: 1.38;
+      resize: none;
+      overflow: hidden;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
     .num-box {
       width: 24px; height: 24px; border-radius: 7px;
       background: var(--accent); color: #05110D;
       font-size: 11px; font-weight: 900;
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      margin-top: 8px;
     }
     .sub-box {
       background: var(--bg-main);
@@ -582,8 +684,13 @@
         <div class="brand-sub" id="hdrSub">SUMINISTRO E INSTALACIÓN DE ATERRAMIENTO</div>
       </div>
     </div>
-    <button class="btn-full" type="button" onclick="toggleFullscreenPreview()">Pantalla Completa</button>
+    <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+      <span id="netBadge" style="font-size:10px; font-weight:800; padding:6px 8px; border-radius:9px; background:#1A2730; border:1px solid #273A47; color:#10B981;">OFFLINE LISTO</span>
+      <button class="btn-full" type="button" onclick="toggleFullscreenPreview()">Pantalla Completa</button>
+    </div>
   </div>
+
+  <div class="proj-strip no-print" id="projStrip"></div>
 
   <div class="seg-tabs no-print">
     <button class="seg-btn" type="button" id="tabBtn1" onclick="goTab('p1')">1. Datos F20</button>
@@ -700,15 +807,15 @@
 
     <div class="panel-card">
       <div class="sec-title"><span>V1.3.- Inspección Interna y Seguridad</span></div>
-      <textarea id="v1Insp" oninput="refreshAll()">SE VERIFICA CONTINUIDAD ELÉCTRICA, AJUSTE MECÁNICO DE CONEXIONES, ORDEN Y LIMPIEZA DEL ÁREA INTERVENIDA SIN NOVEDADES EN EQUIPOS EXISTENTES.</textarea>
+      <textarea class="auto-ta" id="v1Insp" rows="3" oninput="autoResizeTa(this); refreshAll()">SE VERIFICA CONTINUIDAD ELÉCTRICA, AJUSTE MECÁNICO DE CONEXIONES, ORDEN Y LIMPIEZA DEL ÁREA INTERVENIDA SIN NOVEDADES EN EQUIPOS EXISTENTES.</textarea>
     </div>
 
     <div class="panel-card">
       <div class="sec-title"><span>V2.- Acciones Preventivas Futuras</span></div>
-      <div style="display:flex; flex-direction:column; gap:6px;">
-        <input type="text" id="v2_1" value="REALIZAR INSPECCIÓN SEMESTRAL DE CONEXIONES, BORNES Y SOLDADURAS EXOTÉRMICAS PARA PREVENIR SULFATACIÓN." oninput="refreshAll()" />
-        <input type="text" id="v2_2" value="EFECTUAR MEDICIÓN PERIÓDICA DE RESISTENCIA DE PUESTA A TIERRA CON TELURÓMETRO CALIBRADO." oninput="refreshAll()" />
-        <input type="text" id="v2_3" value="MANTENER DESPEJADO Y LIBRE DE MALEZA EL PERÍMETRO DE POZOS Y BARRAS EQUIPOTENCIALES." oninput="refreshAll()" />
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <textarea class="auto-ta" id="v2_1" rows="2" oninput="autoResizeTa(this); refreshAll()">REALIZAR INSPECCIÓN SEMESTRAL DE CONEXIONES, BORNES Y SOLDADURAS EXOTÉRMICAS PARA PREVENIR SULFATACIÓN.</textarea>
+        <textarea class="auto-ta" id="v2_2" rows="2" oninput="autoResizeTa(this); refreshAll()">EFECTUAR MEDICIÓN PERIÓDICA DE RESISTENCIA DE PUESTA A TIERRA CON TELURÓMETRO CALIBRADO.</textarea>
+        <textarea class="auto-ta" id="v2_3" rows="2" oninput="autoResizeTa(this); refreshAll()">MANTENER DESPEJADO Y LIBRE DE MALEZA EL PERÍMETRO DE POZOS Y BARRAS EQUIPOTENCIALES.</textarea>
       </div>
     </div>
   </div>
@@ -796,34 +903,18 @@
   function initAtpLogoDataUrl() {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 220" width="900" height="330">
       <rect x="0" y="0" width="600" height="220" fill="#FFFFFF"/>
-
-      <!-- Tres arcos rojos superiores -->
       <path d="M 176 48 A 24 24 0 0 1 224 48" fill="none" stroke="#C81E2B" stroke-width="7" stroke-linecap="round"/>
       <path d="M 162 35 A 42 42 0 0 1 238 35" fill="none" stroke="#C81E2B" stroke-width="7" stroke-linecap="round"/>
       <path d="M 148 22 A 60 60 0 0 1 252 22" fill="none" stroke="#C81E2B" stroke-width="7" stroke-linecap="round"/>
-
-      <!-- 'a' en gris -->
       <path d="M 96 144 C 76 144 64 130 66 112 C 68 92 86 78 108 78 C 118 78 125 82 129 88 L 131 80 L 147 80 L 138 142 L 122 142 L 123 133 C 116 140 107 144 96 144 Z M 103 130 C 115 130 124 121 125 110 C 126 99 119 92 108 92 C 96 92 87 100 86 111 C 85 122 92 130 103 130 Z" fill="#595959"/>
-
-      <!-- 't' en rojo -->
       <path d="M 184 58 L 201 58 L 196 80 L 222 80 L 218 95 L 193 95 L 185 124 C 183 129 186 131 192 131 L 205 131 L 201 144 L 182 144 C 169 144 164 136 168 122 L 176 95 L 160 95 L 164 80 L 179 80 Z" fill="#C81E2B"/>
-
-      <!-- 'p' en gris con trazo inferior -->
       <path d="M 225 174 L 240 80 L 256 80 L 254 90 C 261 82 271 78 282 78 C 300 78 311 92 309 111 C 307 130 291 144 271 144 C 261 144 254 140 249 134 L 243 174 Z M 271 130 C 282 130 290 122 291 111 C 292 100 285 92 274 92 C 263 92 254 100 253 111 C 252 122 259 130 271 130 Z" fill="#595959"/>
-
-      <!-- TM -->
       <path d="M 318 84 L 333 84 L 332 88 L 327 88 L 325 102 L 321 102 L 323 88 L 318 88 Z M 335 84 L 340 84 L 342 95 L 348 84 L 353 84 L 350 102 L 346 102 L 348 90 L 343 100 L 340 100 L 338 90 L 336 102 L 332 102 Z" fill="#595959"/>
-
-      <!-- ANDEAN TELECOM PARTNERS (bloques geométricos limpios) -->
       <g fill="#4D4D4D">
         <rect x="64" y="162" width="66" height="10" rx="2"/>
         <rect x="64" y="182" width="176" height="11" rx="2"/>
       </g>
-
-      <!-- Separador vertical -->
       <rect x="268" y="158" width="3" height="38" fill="#4D4D4D"/>
-
-      <!-- DIGITAL INFRASTRUCTURE -->
       <g fill="#C81E2B">
         <rect x="286" y="162" width="76" height="10" rx="2"/>
         <rect x="286" y="182" width="162" height="11" rx="2"/>
@@ -921,7 +1012,14 @@
     { id: "07_FINALES", title: "BLOQUE 7 — FOTOS FINALES PANORÁMICAS", def: "VISTA PANORÁMICA FINAL DEL SITIO LIMPIO Y SEGURO TRAS INTERVENCIÓN" }
   ];
 
+  const MAX_RECOMMENDED_PROJECTS = 6;
+
   const appState = {
+    projectIds: ["proj_1"],
+    currentProjectId: "proj_1",
+    projectSummaries: {
+      proj_1: { label: "Sin estación", hasData: false }
+    },
     preset: "ATERRAMIENTO",
     ant: [...PRESET_DATA.ATERRAMIENTO.ant],
     trab: [...PRESET_DATA.ATERRAMIENTO.trab],
@@ -930,6 +1028,16 @@
     zoom: 1,
     viewMode: "sheet"
   };
+
+  function autoResizeTa(el) {
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = Math.max(44, el.scrollHeight + 2) + "px";
+  }
+
+  function resizeAllTextareas() {
+    document.querySelectorAll("textarea.auto-ta").forEach(autoResizeTa);
+  }
 
   const burstState = {
     stream: null,
@@ -948,7 +1056,7 @@
 
   function sanitizeName(str, fallback = "ITEM") {
     const cleaned = String(str || "")
-      .replace(/[\\/:*?"<>|]+/g, "_")
+      .replace(/[\/:*?"<>|]+/g, "_")
       .replace(/\s+/g, "_")
       .replace(/^_+|_+$/g, "")
       .trim();
@@ -994,16 +1102,34 @@
     el.innerHTML = lines.map(l => esc(l)).join("<br>");
   }
 
+  function registerServiceWorkerForApk() {
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  }
+
   async function init() {
+    registerServiceWorkerForApk();
+    updateConnectivityBadge();
+    window.addEventListener("online", updateConnectivityBadge);
+    window.addEventListener("offline", updateConnectivityBadge);
     LOGO_B64 = await initAtpLogoDataUrl();
-    const t = todayISO();
-    document.getElementById("fechaAsignacion").value = t;
-    document.getElementById("fechaInicio").value = t;
-    document.getElementById("fechaTermino").value = t;
+    setDefaultProjectFormValues();
+    const registry = await OfflineStore.loadRegistry();
+    appState.projectIds = registry.projectIds;
+    appState.currentProjectId = registry.currentProjectId;
+    const restored = await OfflineStore.loadDraft(appState.currentProjectId);
+    if (restored) {
+      document.querySelectorAll("#chipsBox .chip").forEach(c => c.classList.toggle("active", c.getAttribute("data-p") === appState.preset));
+    }
+    await OfflineStore.refreshAllSummaries();
+    renderProjectStrip();
     drawAnt();
     drawTrab();
     drawPhotoBlocks();
-    refreshAll();
+    if (restored && appState.photos.length) syncTimeFromPhotos();
+    refreshAll(true);
+    resizeAllTextareas();
     updateLiveWatermarkPreview();
     setTimeout(fitSheet, 120);
     window.addEventListener("resize", () => {
@@ -1017,13 +1143,221 @@
     });
   }
 
+  function setDefaultProjectFormValues() {
+    const t = todayISO();
+    appState.preset = "ATERRAMIENTO";
+    appState.ant = [...PRESET_DATA.ATERRAMIENTO.ant];
+    appState.trab = [...PRESET_DATA.ATERRAMIENTO.trab];
+    appState.photos = [];
+    appState.gps = "";
+
+    document.getElementById("partidaPrincipal").value = PRESET_DATA.ATERRAMIENTO.title;
+    ["nombreSitio", "codigoSiterra", "direccion", "distrito", "provincia", "departamento", "numTicket"].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+    document.getElementById("tipoTorre").value = "AUTOSOPORTADA";
+    document.getElementById("alturaTorre").value = "30.00 M";
+    document.getElementById("tipoSitio").value = "GREENFIELD";
+
+    document.getElementById("colaborador").value = PROV_DEFAULT.colaborador;
+    document.getElementById("correoColaborador").value = PROV_DEFAULT.correoColaborador;
+    document.getElementById("contactoProveedor").value = PROV_DEFAULT.contactoProveedor;
+    document.getElementById("visitaRealizadaPor").value = PROV_DEFAULT.visitaRealizadaPor;
+    document.getElementById("celularRpm").value = PROV_DEFAULT.celularRpm;
+    document.getElementById("empresaFirma").value = PROV_DEFAULT.empresaFirma;
+
+    document.getElementById("fechaAsignacion").value = t;
+    document.getElementById("horaApertura").value = "08:00";
+    document.getElementById("horaCierre").value = "17:30";
+    document.getElementById("fechaInicio").value = t;
+    document.getElementById("fechaTermino").value = t;
+    document.getElementById("diasEjecucion").value = "1";
+    document.getElementById("duracionTxt").value = "SIN FOTOS";
+
+    document.getElementById("v1Insp").value = "SE VERIFICA CONTINUIDAD ELÉCTRICA, AJUSTE MECÁNICO DE CONEXIONES, ORDEN Y LIMPIEZA DEL ÁREA INTERVENIDA SIN NOVEDADES EN EQUIPOS EXISTENTES.";
+    document.getElementById("v2_1").value = PRESET_DATA.ATERRAMIENTO.v2[0];
+    document.getElementById("v2_2").value = PRESET_DATA.ATERRAMIENTO.v2[1];
+    document.getElementById("v2_3").value = PRESET_DATA.ATERRAMIENTO.v2[2];
+
+    document.querySelectorAll("#chipsBox .chip").forEach(c => c.classList.toggle("active", c.getAttribute("data-p") === "ATERRAMIENTO"));
+  }
+
+  function computeCurrentProjectSummary() {
+    const sitio = (document.getElementById("nombreSitio").value || "").trim().toUpperCase();
+    const cod = (document.getElementById("codigoSiterra").value || "").trim().toUpperCase();
+    const count = appState.photos.length;
+    const hasData = Boolean(sitio || cod || count > 0);
+    let label = "Sin estación";
+    if (sitio) label = sitio;
+    else if (cod) label = cod;
+    else if (count > 0) label = `${count} foto(s)`;
+    if (hasData && count > 0 && (sitio || cod)) label += ` (${count})`;
+    return { label, hasData };
+  }
+
+  function renderProjectStrip() {
+    const strip = document.getElementById("projStrip");
+    if (!strip) return;
+    appState.projectSummaries[appState.currentProjectId] = computeCurrentProjectSummary();
+    strip.innerHTML = "";
+
+    appState.projectIds.forEach((pid, idx) => {
+      const info = appState.projectSummaries[pid] || { label: "Sin estación", hasData: false };
+      const isAct = pid === appState.currentProjectId;
+
+      const pill = document.createElement("div");
+      pill.className = "proj-pill" + (isAct ? " active" : "") + (info.hasData ? " has-data" : "");
+      pill.onclick = () => switchProject(pid);
+
+      const dot = document.createElement("span");
+      dot.className = "proj-dot";
+      pill.appendChild(dot);
+
+      const title = document.createElement("span");
+      title.textContent = `Proyecto ${idx + 1}`;
+      pill.appendChild(title);
+
+      const sub = document.createElement("span");
+      sub.className = "proj-sub-lbl";
+      sub.textContent = "· " + info.label;
+      pill.appendChild(sub);
+
+      if (appState.projectIds.length > 1) {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "proj-del-x";
+        delBtn.title = "Cerrar proyecto";
+        delBtn.textContent = "×";
+        delBtn.onclick = (ev) => {
+          ev.stopPropagation();
+          removeProject(pid, idx);
+        };
+        pill.appendChild(delBtn);
+      }
+
+      strip.appendChild(pill);
+    });
+
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "btn-add-proj";
+    const atLimit = appState.projectIds.length >= MAX_RECOMMENDED_PROJECTS;
+    addBtn.disabled = atLimit;
+    addBtn.textContent = atLimit ? `Máx. ${MAX_RECOMMENDED_PROJECTS}` : "+ Proyecto";
+    addBtn.title = atLimit
+      ? `Límite recomendado de ${MAX_RECOMMENDED_PROJECTS} proyectos simultáneos para cuidar la memoria del equipo`
+      : "Añadir otro proyecto / estación";
+    addBtn.onclick = addProject;
+    strip.appendChild(addBtn);
+  }
+
+  async function addProject() {
+    if (appState.projectIds.length >= MAX_RECOMMENDED_PROJECTS) {
+      alert(`Se recomienda trabajar máximo ${MAX_RECOMMENDED_PROJECTS} proyectos a la vez para evitar saturar la memoria del teléfono. Descarga y limpia alguno antes de añadir otro.`);
+      return;
+    }
+    if (burstState.stream) closeBurstModal();
+    clearTimeout(_saveTimer);
+    await OfflineStore.saveDraft(true, appState.currentProjectId);
+    appState.projectSummaries[appState.currentProjectId] = computeCurrentProjectSummary();
+
+    const newId = "proj_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5);
+    appState.projectIds.push(newId);
+    appState.currentProjectId = newId;
+    appState.projectSummaries[newId] = { label: "Sin estación", hasData: false };
+
+    setDefaultProjectFormValues();
+    await OfflineStore.saveRegistry();
+    await OfflineStore.saveDraft(true, newId);
+
+    drawAnt();
+    drawTrab();
+    drawPhotoBlocks();
+    refreshAll(true);
+    renderProjectStrip();
+    requestAnimationFrame(() => {
+      resizeAllTextareas();
+      const strip = document.getElementById("projStrip");
+      if (strip) strip.scrollLeft = strip.scrollWidth;
+      if (document.getElementById("p3").classList.contains("active")) fitSheet();
+    });
+    updateLiveWatermarkPreview();
+  }
+
+  async function switchProject(targetId) {
+    if (targetId === appState.currentProjectId) return;
+    if (burstState.stream) closeBurstModal();
+    clearTimeout(_saveTimer);
+    await OfflineStore.saveDraft(true, appState.currentProjectId);
+    appState.projectSummaries[appState.currentProjectId] = computeCurrentProjectSummary();
+
+    appState.currentProjectId = targetId;
+    await OfflineStore.saveRegistry();
+
+    setDefaultProjectFormValues();
+    const restored = await OfflineStore.loadDraft(targetId);
+    if (restored) {
+      document.querySelectorAll("#chipsBox .chip").forEach(c => c.classList.toggle("active", c.getAttribute("data-p") === appState.preset));
+    }
+    drawAnt();
+    drawTrab();
+    drawPhotoBlocks();
+    if (restored && appState.photos.length) syncTimeFromPhotos();
+    refreshAll(true);
+    renderProjectStrip();
+    requestAnimationFrame(() => {
+      resizeAllTextareas();
+      if (document.getElementById("p3").classList.contains("active")) fitSheet();
+    });
+    updateLiveWatermarkPreview();
+  }
+
+  async function removeProject(targetId, idx) {
+    if (appState.projectIds.length <= 1) return;
+    const info = appState.projectSummaries[targetId];
+    if (info && info.hasData) {
+      if (!confirm(`¿Eliminar "Proyecto ${idx + 1} (${info.label})" y sus fotos guardadas? Asegúrate de haber descargado su .ZIP o .XLSX antes.`)) {
+        return;
+      }
+    }
+    if (burstState.stream && targetId === appState.currentProjectId) closeBurstModal();
+    await OfflineStore.clearDraft(targetId);
+    delete appState.projectSummaries[targetId];
+    appState.projectIds = appState.projectIds.filter(id => id !== targetId);
+
+    if (targetId === appState.currentProjectId) {
+      const nextId = appState.projectIds[Math.max(0, idx - 1)];
+      appState.currentProjectId = nextId;
+      setDefaultProjectFormValues();
+      const restored = await OfflineStore.loadDraft(nextId);
+      if (restored) {
+        document.querySelectorAll("#chipsBox .chip").forEach(c => c.classList.toggle("active", c.getAttribute("data-p") === appState.preset));
+      }
+      drawAnt();
+      drawTrab();
+      drawPhotoBlocks();
+      if (restored && appState.photos.length) syncTimeFromPhotos();
+    }
+    await OfflineStore.saveRegistry();
+    refreshAll(true);
+    renderProjectStrip();
+    requestAnimationFrame(() => {
+      resizeAllTextareas();
+      if (document.getElementById("p3").classList.contains("active")) fitSheet();
+    });
+    updateLiveWatermarkPreview();
+  }
+
   function goTab(id) {
     document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
     document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
     document.getElementById(id).classList.add("active");
-    if (id === "p1") document.getElementById("tabBtn1").classList.add("active");
+    if (id === "p1") {
+      document.getElementById("tabBtn1").classList.add("active");
+      requestAnimationFrame(resizeAllTextareas);
+    }
     if (id === "p2") { document.getElementById("tabBtn2").classList.add("active"); drawPhotoBlocks(); }
-    if (id === "p3") { document.getElementById("tabBtn3").classList.add("active"); refreshAll(); setTimeout(fitSheet, 100); }
+    if (id === "p3") { document.getElementById("tabBtn3").classList.add("active"); requestAnimationFrame(() => { refreshAll(true); fitSheet(); }); }
   }
 
   function toggleFullscreenPreview() {
@@ -1063,6 +1397,7 @@
     drawTrab();
     drawPhotoBlocks();
     refreshAll();
+    requestAnimationFrame(resizeAllTextareas);
   }
 
   function toggleProvEdit() {
@@ -1095,13 +1430,26 @@
     if (!dirEl.value.trim()) {
       dirEl.value = coordStr;
     } else if (forceOverwrite) {
-      dirEl.value = dirEl.value.replace(/\(?\s*COORD\.?\s*[-+]?\d{1,2}\.\d+\s*,\s*[-+]?\d{1,3}\.\d+\s*\)?/i, coordStr);
+      if (/[-+]?\d{1,2}\.\d{3,}\s*,\s*[-+]?\d{1,3}\.\d{3,}/.test(dirEl.value)) {
+        dirEl.value = dirEl.value.replace(/\(?\s*(?:COORD\.?\s*)?[-+]?\d{1,2}\.\d{3,}\s*,\s*[-+]?\d{1,3}\.\d{3,}\s*\)?/i, "(" + coordStr + ")");
+      } else {
+        dirEl.value = dirEl.value.trim() + " (" + coordStr + ")";
+      }
     }
 
+    refreshAll();
+    updateLiveWatermarkPreview();
+
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+
     try {
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
       const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&accept-language=es`, {
-        headers: { "Accept": "application/json" }
+        headers: { "Accept": "application/json" },
+        signal: ctrl ? ctrl.signal : undefined
       });
+      if (timer) clearTimeout(timer);
       if (resp.ok) {
         const data = await resp.json();
         const addr = data && data.address ? data.address : {};
@@ -1114,18 +1462,18 @@
         if (provinciaVal && (forceOverwrite || !provEl.value.trim())) provEl.value = provinciaVal;
         if (departamentoVal && (forceOverwrite || !depEl.value.trim())) depEl.value = departamentoVal;
 
-        if (roadVal && (forceOverwrite || !dirEl.value.trim() || dirEl.value.trim() === coordStr)) {
+        if (roadVal && (forceOverwrite || !dirEl.value.trim() || dirEl.value.trim() === coordStr || dirEl.value.trim() === "(" + coordStr + ")")) {
           dirEl.value = `${roadVal} (${coordStr})`;
         }
+        refreshAll();
+        updateLiveWatermarkPreview();
       }
     } catch (_) {}
-    refreshAll();
-    updateLiveWatermarkPreview();
   }
 
   function getGPS(syncFromPhoto = false) {
     if (!navigator.geolocation) {
-      if (!syncFromPhoto) alert("GPS no soportado en este navegador.");
+      if (!syncFromPhoto) alert("GPS no soportado en este entorno.");
       return Promise.resolve(null);
     }
     return new Promise((resolve) => {
@@ -1143,7 +1491,7 @@
           resolve(appState.gps);
         },
         (err) => {
-          if (!syncFromPhoto) alert("Error GPS: " + err.message);
+          if (!syncFromPhoto) alert("Revisa el permiso de ubicación en la APK/Android: " + err.message);
           resolve(null);
         },
         { enableHighAccuracy: true, timeout: 7000, maximumAge: 15000 }
@@ -1163,25 +1511,33 @@
       num.textContent = String(i + 1);
       d.appendChild(num);
 
-      const inp = document.createElement("input");
-      inp.type = "text";
-      inp.value = v;
-      inp.oninput = () => updAnt(i, inp.value, false);
-      inp.onblur = () => {
-        inp.value = inp.value.toUpperCase();
-        updAnt(i, inp.value, true);
+      const ta = document.createElement("textarea");
+      ta.className = "auto-ta";
+      ta.rows = 2;
+      ta.placeholder = "Describe el antecedente encontrado...";
+      ta.value = v;
+      ta.oninput = () => {
+        autoResizeTa(ta);
+        updAnt(i, ta.value, true);
       };
-      d.appendChild(inp);
+      ta.onblur = () => {
+        ta.value = ta.value.toUpperCase();
+        autoResizeTa(ta);
+        updAnt(i, ta.value, true);
+      };
+      d.appendChild(ta);
 
       if (appState.ant.length > 1) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "mini-btn b-red";
+        btn.style.marginTop = "8px";
         btn.textContent = "X";
         btn.onclick = () => delAnt(i);
         d.appendChild(btn);
       }
       box.appendChild(d);
+      requestAnimationFrame(() => autoResizeTa(ta));
     });
   }
 
@@ -1225,25 +1581,33 @@
       num.textContent = String(i + 1);
       d.appendChild(num);
 
-      const inp = document.createElement("input");
-      inp.type = "text";
-      inp.value = v;
-      inp.oninput = () => updTrab(i, inp.value, false);
-      inp.onblur = () => {
-        inp.value = inp.value.toUpperCase();
-        updTrab(i, inp.value, true);
+      const ta = document.createElement("textarea");
+      ta.className = "auto-ta";
+      ta.rows = 2;
+      ta.placeholder = "Describe el trabajo realizado...";
+      ta.value = v;
+      ta.oninput = () => {
+        autoResizeTa(ta);
+        updTrab(i, ta.value, true);
       };
-      d.appendChild(inp);
+      ta.onblur = () => {
+        ta.value = ta.value.toUpperCase();
+        autoResizeTa(ta);
+        updTrab(i, ta.value, true);
+      };
+      d.appendChild(ta);
 
       if (appState.trab.length > 1) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "mini-btn b-red";
+        btn.style.marginTop = "8px";
         btn.textContent = "X";
         btn.onclick = () => delTrab(i);
         d.appendChild(btn);
       }
       box.appendChild(d);
+      requestAnimationFrame(() => autoResizeTa(ta));
     });
   }
 
@@ -1533,7 +1897,7 @@
     const st = document.getElementById("burstStatus");
     stopBurstStream();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      st.textContent = "Cámara en vivo no soportada; usa + Galería.";
+      st.textContent = "Cámara en vivo no soportada en este WebView; usa + Galería.";
       return;
     }
     try {
@@ -1549,7 +1913,7 @@
       burstState.overlayTimer = setInterval(updateLiveWatermarkPreview, 1000);
       st.textContent = "Listo para tomar fotos";
     } catch (err) {
-      st.textContent = "No se pudo abrir cámara: " + (err && err.message ? err.message : err);
+      st.textContent = "Permiso de cámara denegado o no disponible: " + (err && err.message ? err.message : err);
     }
   }
 
@@ -1574,8 +1938,13 @@
     document.getElementById("burstTitle").textContent = "Cámara — 0 tomadas";
     updateLiveWatermarkPreview();
     document.getElementById("burstModal").classList.add("open");
-    await getGPS(true);
-    await startBurstStream();
+    const camPromise = startBurstStream();
+    if (document.getElementById("chkSyncGps").checked) {
+      document.getElementById("burstStatus").textContent = "Obteniendo GPS e iniciando cámara...";
+      await Promise.race([getGPS(true), new Promise(r => setTimeout(r, 2500))]);
+      updateLiveWatermarkPreview();
+    }
+    await camPromise;
   }
 
   function closeBurstModal(ev) {
@@ -1679,6 +2048,7 @@
     flash.classList.add("active");
     setTimeout(() => flash.classList.remove("active"), 140);
 
+    scheduleOfflineSave(true);
     st.textContent = `Foto #${burstState.count} guardada (${timeStr})`;
   }
 
@@ -1697,6 +2067,7 @@
     }
     ev.target.value = "";
     if (skipped > 0) alert(`Se omitieron ${skipped} archivo(s) que no pudieron cargarse como imagen.`);
+    scheduleOfflineSave(true);
     syncTimeFromPhotos();
     drawPhotoBlocks();
     refreshAll();
@@ -1731,17 +2102,18 @@
 
   function delPhoto(id) {
     appState.photos = appState.photos.filter(p => p.id !== id);
+    scheduleOfflineSave(true);
     syncTimeFromPhotos(); drawPhotoBlocks(); refreshAll();
   }
 
   function updPhotoPart(id, v) {
     const p = appState.photos.find(x => x.id === id);
-    if (p) { p.partida = v; p.auto = false; refreshAll(); }
+    if (p) { p.partida = v; p.auto = false; scheduleOfflineSave(true); refreshAll(); }
   }
 
   function updPhotoPair(id, ch) {
     const p = appState.photos.find(x => x.id === id);
-    if (p) { p.pair = ch; refreshAll(); }
+    if (p) { p.pair = ch; scheduleOfflineSave(true); refreshAll(); }
   }
 
   function syncTimeFromPhotos(force) {
@@ -1774,17 +2146,18 @@
   }
 
   function resetSite() {
+    const pIdx = appState.projectIds.indexOf(appState.currentProjectId) + 1;
     if (appState.photos.length > 0 || document.getElementById("nombreSitio").value.trim() || document.getElementById("codigoSiterra").value.trim()) {
-      if (!confirm("¿Deseas limpiar los datos del sitio y borrar todas las fotos cargadas?")) return;
+      if (!confirm(`¿Deseas limpiar los datos y fotos del Proyecto ${pIdx}?`)) return;
     }
-    ["nombreSitio", "codigoSiterra", "direccion", "distrito", "provincia", "departamento", "numTicket"].forEach(id => {
-      document.getElementById(id).value = "";
-    });
-    appState.photos = [];
-    appState.gps = "";
-    document.getElementById("duracionTxt").value = "SIN FOTOS";
+    setDefaultProjectFormValues();
+    OfflineStore.clearDraft(appState.currentProjectId);
+    drawAnt();
+    drawTrab();
     drawPhotoBlocks();
-    refreshAll();
+    refreshAll(true);
+    renderProjectStrip();
+    requestAnimationFrame(resizeAllTextareas);
     updateLiveWatermarkPreview();
   }
 
@@ -1838,10 +2211,15 @@
     return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : iso;
   }
 
-  function refreshAll() {
+  function refreshAll(forceRender = false) {
     const partMain = (document.getElementById("partidaPrincipal").value || "REPORTE TÉCNICO F20").toUpperCase();
     document.getElementById("hdrSub").textContent = partMain;
     document.getElementById("photoCnt").textContent = appState.photos.length;
+    renderProjectStrip();
+
+    scheduleOfflineSave();
+    const p3El = document.getElementById("p3");
+    if (!forceRender && p3El && !p3El.classList.contains("active")) return;
 
     const frames = getOrderedFrames();
     const antSummary = appState.ant.map((a, i) => (i + 1) + ") " + a.toUpperCase()).join(" | ");
@@ -1958,337 +2336,392 @@
     return { width: Math.max(20, Math.round(w * ratio)), height: Math.max(20, Math.round(h * ratio)) };
   }
 
-  async function buildXlsxBuffer() {
-    const wb = new ExcelJS.Workbook();
+
+  /* ============================================================================
+     MOTOR 100% OFFLINE NATIVO: ZIP + XLSX (OPENXML) + PERSISTENCIA INDEXEDDB
+     Funciona sin internet y sin librerías externas en cualquier WebView/APK.
+     ============================================================================ */
+  const OfflineZip = (() => {
+    const crcTable = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      crcTable[n] = c >>> 0;
+    }
+    function crc32(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) crc = crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+    function strToBytes(str) {
+      return new TextEncoder().encode(str);
+    }
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    function dosDateTime(d = new Date()) {
+      const time = ((d.getHours() & 0x1F) << 11) | ((d.getMinutes() & 0x3F) << 5) | ((Math.floor(d.getSeconds() / 2)) & 0x1F);
+      const date = (((Math.max(1980, d.getFullYear()) - 1980) & 0x7F) << 9) | (((d.getMonth() + 1) & 0x0F) << 5) | (d.getDate() & 0x1F);
+      return { time, date };
+    }
+    function buildZipUint8(entries) {
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+      const dt = dosDateTime();
+
+      for (const ent of entries) {
+        const nameBytes = strToBytes(ent.name);
+        const data = ent.data instanceof Uint8Array ? ent.data : (typeof ent.data === "string" ? strToBytes(ent.data) : new Uint8Array(ent.data));
+        const crc = crc32(data);
+        const size = data.length;
+
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true); // UTF-8
+        lv.setUint16(8, 0, true); // STORE (uncompressed, fast & compatible everywhere)
+        lv.setUint16(10, dt.time, true);
+        lv.setUint16(12, dt.date, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        lh.set(nameBytes, 30);
+
+        localParts.push(lh, data);
+
+        const ch = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, dt.time, true);
+        cv.setUint16(14, dt.date, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        ch.set(nameBytes, 46);
+
+        centralParts.push(ch);
+        offset += lh.length + data.length;
+      }
+
+      const cdStart = offset;
+      let cdSize = 0;
+      for (const c of centralParts) cdSize += c.length;
+
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, cdStart, true);
+      ev.setUint16(20, 0, true);
+
+      const total = offset + cdSize + 22;
+      const out = new Uint8Array(total);
+      let pos = 0;
+      for (const p of localParts) { out.set(p, pos); pos += p.length; }
+      for (const c of centralParts) { out.set(c, pos); pos += c.length; }
+      out.set(eocd, pos);
+      return out;
+    }
+    return { buildZipUint8, b64ToBytes, strToBytes };
+  })();
+
+  function xmlEsc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+  }
+
+  function colLetter(colIdx1) {
+    let n = colIdx1, s = "";
+    while (n > 0) {
+      const m = (n - 1) % 26;
+      s = String.fromCharCode(65 + m) + s;
+      n = Math.floor((n - 1) / 26);
+    }
+    return s;
+  }
+
+  function buildNativeOfflineXlsxUint8() {
     const sitioRaw = document.getElementById("nombreSitio").value.toUpperCase() || "SITIO";
-    const sName = sanitizeName("F20 - " + sitioRaw, "F20_SITIO").slice(0, 31);
-    const ws = wb.addWorksheet(sName);
-
+    const sheetName = xmlEsc(sanitizeName("F20 - " + sitioRaw, "F20_SITIO").slice(0, 31));
     const colWidths = [5.86, 7.29, 8.71, 19.14, 4.71, 2.43, 6.43, 12.0, 10.71, 10.0, 6.14, 6.0];
-    colWidths.forEach((w, i) => {
-      ws.getColumn(i + 1).width = w;
-    });
+    const colPx = colWidths.map(w => Math.round(w * 7.2));
 
-    const bdr = { top: { style: "thin" }, bottom: { style: "thin" }, left: { style: "thin" }, right: { style: "thin" } };
+    // Styles:
+    // 0: default
+    // 1: title small (7pt, no border)
+    // 2: main banner (9pt bold center wrap, border)
+    // 3: section gray bar (8.5pt bold left, fill D9D9D9, border)
+    // 4: red header left (8pt bold white, fill C00000, border)
+    // 5: red header center (8pt bold white, fill C00000, border)
+    // 6: data left wrap (8pt, border)
+    // 7: data center wrap (8pt, border)
+    // 8: data center bold wrap (8pt bold, border)
+    // 9: gray subheader center bold (8pt bold, fill F2F2F2, border)
+    // 10: footnote small (7.5pt left, border)
+    // 11: signature box bottom center bold (8pt bold, border)
+    const rowsMap = new Map();
+    const rowHeights = new Map();
+    const merges = [];
+    const mediaFiles = [];
+    const drawings = [];
 
-    function paint(r1, c1, r2, c2, fill, bold, color, align, size = 8) {
-      for (let r = r1; r2 >= r; r++) {
-        for (let c = c1; c2 >= c; c++) {
-          const cell = ws.getCell(r, c);
-          cell.border = bdr;
-          if (fill) cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fill } };
-          if (bold || color || size !== 8) {
-            cell.font = { name: "Tahoma", size, bold: !!bold, color: { argb: color || "FF000000" } };
-          }
-          if (align) cell.alignment = align;
+    function setCell(r, c, val, styleId = 6, isNum = false) {
+      if (!rowsMap.has(r)) rowsMap.set(r, new Map());
+      rowsMap.get(r).set(c, { val, styleId, isNum });
+    }
+    function range(r1, c1, r2, c2, styleId) {
+      for (let r = r1; r <= r2; r++) {
+        for (let c = c1; c <= c2; c++) {
+          const existing = rowsMap.get(r) && rowsMap.get(r).get(c);
+          setCell(r, c, existing ? existing.val : "", styleId, existing ? existing.isNum : false);
         }
+      }
+      if (r1 !== r2 || c1 !== c2) {
+        merges.push(`${colLetter(c1)}${r1}:${colLetter(c2)}${r2}`);
       }
     }
 
     const partMain = (document.getElementById("partidaPrincipal").value || "").toUpperCase();
+    setCell(1, 1, "F20 Mant- Formato de Informe Final de MC", 1);
+    merges.push("A1:L1");
 
-    ws.mergeCells("A1:L1");
-    ws.getCell("A1").value = "F20 Mant- Formato de Informe Final de MC";
-    ws.getCell("A1").font = { name: "Tahoma", size: 7, color: { argb: "FF000000" } };
-
-    ws.getRow(2).height = 48;
-    ws.mergeCells("A2:C2");
-    ws.mergeCells("D2:L2");
-    ws.getCell("D2").value = "INFORME DE EVALUACION\n" + partMain;
-    paint(2, 1, 2, 12, null, true, "FF000000", { horizontal: "center", vertical: "middle", wrapText: true }, 9);
+    rowHeights.set(2, 48);
+    range(2, 1, 2, 3, 2);
+    range(2, 4, 2, 12, 2);
+    setCell(2, 4, "INFORME DE EVALUACION\n" + partMain, 2);
 
     if (LOGO_B64) {
-      const lid = wb.addImage({ base64: stripBase64(LOGO_B64), extension: "png" });
+      const mIdx = mediaFiles.length + 1;
+      mediaFiles.push({ name: `xl/media/image${mIdx}.png`, ext: "png", data: OfflineZip.b64ToBytes(stripBase64(LOGO_B64)) });
       const logoDims = fitDims(600, 220, 126, 46);
-      ws.addImage(lid, { tl: { col: 0.25, row: 1.09 }, ext: logoDims });
+      drawings.push({
+        mediaIdx: mIdx,
+        fromCol: 0, fromColOff: Math.round(0.25 * colPx[0] * 9525),
+        fromRow: 1, fromRowOff: Math.round(0.09 * 48 * 12700),
+        cx: logoDims.width * 9525, cy: logoDims.height * 9525
+      });
     }
 
     let row = 3;
-    ws.mergeCells(`A${row}:L${row}`);
-    ws.getCell(`A${row}`).value = "I.- INFORMACIÓN DEL SITIO:";
-    paint(row, 1, row, 12, "FFD9D9D9", true, "FF000000", { horizontal: "left", vertical: "middle" }, 8.5);
+    range(row, 1, row, 12, 3); setCell(row, 1, "I.- INFORMACIÓN DEL SITIO:", 3);
 
     row++;
-    ws.mergeCells(`A${row}:B${row}`); ws.getCell(`A${row}`).value = "Nombre del Sitio:";
-    paint(row, 1, row, 2, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.mergeCells(`C${row}:H${row}`); ws.getCell(`C${row}`).value = document.getElementById("nombreSitio").value.toUpperCase();
-    paint(row, 3, row, 8, null, true, "FF000000", { horizontal: "center", vertical: "middle", wrapText: true });
-    ws.getCell(`I${row}`).value = "Código Siterra:";
-    paint(row, 9, row, 9, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.mergeCells(`J${row}:L${row}`); ws.getCell(`J${row}`).value = document.getElementById("codigoSiterra").value.toUpperCase();
-    paint(row, 10, row, 12, null, true, "FF000000", { horizontal: "center", vertical: "middle" });
+    range(row, 1, row, 2, 4); setCell(row, 1, "Nombre del Sitio:", 4);
+    range(row, 3, row, 8, 8); setCell(row, 3, document.getElementById("nombreSitio").value.toUpperCase(), 8);
+    setCell(row, 9, "Código Siterra:", 4);
+    range(row, 10, row, 12, 8); setCell(row, 10, document.getElementById("codigoSiterra").value.toUpperCase(), 8);
 
     row++;
-    ws.mergeCells(`A${row}:B${row}`); ws.getCell(`A${row}`).value = "Dirección:";
-    paint(row, 1, row, 2, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.mergeCells(`C${row}:L${row}`); ws.getCell(`C${row}`).value = document.getElementById("direccion").value.toUpperCase();
-    paint(row, 3, row, 12, null, false, "FF000000", { horizontal: "left", vertical: "middle", wrapText: true });
+    range(row, 1, row, 2, 4); setCell(row, 1, "Dirección:", 4);
+    range(row, 3, row, 12, 6); setCell(row, 3, document.getElementById("direccion").value.toUpperCase(), 6);
 
     row++;
-    ws.mergeCells(`A${row}:B${row}`); ws.getCell(`A${row}`).value = "Distrito:";
-    paint(row, 1, row, 2, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.mergeCells(`C${row}:D${row}`); ws.getCell(`C${row}`).value = document.getElementById("distrito").value.toUpperCase();
-    paint(row, 3, row, 4, null, false, "FF000000", { horizontal: "center", vertical: "middle" });
-    ws.mergeCells(`E${row}:F${row}`); ws.getCell(`E${row}`).value = "Provincia:";
-    paint(row, 5, row, 6, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.mergeCells(`G${row}:H${row}`); ws.getCell(`G${row}`).value = document.getElementById("provincia").value.toUpperCase();
-    paint(row, 7, row, 8, null, false, "FF000000", { horizontal: "center", vertical: "middle" });
-    ws.getCell(`I${row}`).value = "Departamento";
-    paint(row, 9, row, 9, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.mergeCells(`J${row}:L${row}`); ws.getCell(`J${row}`).value = document.getElementById("departamento").value.toUpperCase();
-    paint(row, 10, row, 12, null, false, "FF000000", { horizontal: "center", vertical: "middle" });
+    range(row, 1, row, 2, 4); setCell(row, 1, "Distrito:", 4);
+    range(row, 3, row, 4, 7); setCell(row, 3, document.getElementById("distrito").value.toUpperCase(), 7);
+    range(row, 5, row, 6, 4); setCell(row, 5, "Provincia:", 4);
+    range(row, 7, row, 8, 7); setCell(row, 7, document.getElementById("provincia").value.toUpperCase(), 7);
+    setCell(row, 9, "Departamento", 4);
+    range(row, 10, row, 12, 7); setCell(row, 10, document.getElementById("departamento").value.toUpperCase(), 7);
 
     row++;
-    ws.mergeCells(`A${row}:B${row}`); ws.getCell(`A${row}`).value = "Tipo de Torre:";
-    paint(row, 1, row, 2, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.mergeCells(`C${row}:D${row}`); ws.getCell(`C${row}`).value = document.getElementById("tipoTorre").value;
-    paint(row, 3, row, 4, null, false, "FF000000", { horizontal: "center", vertical: "middle" });
-    ws.mergeCells(`E${row}:F${row}`); ws.getCell(`E${row}`).value = "Altura Torre";
-    paint(row, 5, row, 6, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.mergeCells(`G${row}:H${row}`); ws.getCell(`G${row}`).value = document.getElementById("alturaTorre").value.toUpperCase();
-    paint(row, 7, row, 8, null, false, "FF000000", { horizontal: "center", vertical: "middle" });
-    ws.getCell(`I${row}`).value = "TIPO DE SITIO:";
-    paint(row, 9, row, 9, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.mergeCells(`J${row}:L${row}`); ws.getCell(`J${row}`).value = document.getElementById("tipoSitio").value;
-    paint(row, 10, row, 12, null, false, "FF000000", { horizontal: "center", vertical: "middle" });
+    range(row, 1, row, 2, 4); setCell(row, 1, "Tipo de Torre:", 4);
+    range(row, 3, row, 4, 7); setCell(row, 3, document.getElementById("tipoTorre").value, 7);
+    range(row, 5, row, 6, 4); setCell(row, 5, "Altura Torre", 4);
+    range(row, 7, row, 8, 7); setCell(row, 7, document.getElementById("alturaTorre").value.toUpperCase(), 7);
+    setCell(row, 9, "TIPO DE SITIO:", 4);
+    range(row, 10, row, 12, 7); setCell(row, 10, document.getElementById("tipoSitio").value, 7);
 
     row++;
-    ws.mergeCells(`A${row}:L${row}`);
-    ws.getCell(`A${row}`).value = "II.- DATOS DEL CONTRATISTA:";
-    paint(row, 1, row, 12, "FFD9D9D9", true, "FF000000", { horizontal: "left", vertical: "middle" }, 8.5);
+    range(row, 1, row, 12, 3); setCell(row, 1, "II.- DATOS DEL CONTRATISTA:", 3);
 
     row++;
-    ws.mergeCells(`A${row}:B${row}`); ws.getCell(`A${row}`).value = "DATOS DEL COLABORADOR";
-    paint(row, 1, row, 2, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.mergeCells(`C${row}:D${row}`); ws.getCell(`C${row}`).value = document.getElementById("colaborador").value.toUpperCase();
-    paint(row, 3, row, 4, null, false, "FF000000", { horizontal: "center", vertical: "middle" });
-    ws.mergeCells(`E${row}:G${row}`); ws.getCell(`E${row}`).value = "CONTACTO DEL PROVEEDOR";
-    paint(row, 5, row, 7, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.mergeCells(`H${row}:L${row}`); ws.getCell(`H${row}`).value = document.getElementById("contactoProveedor").value.toUpperCase();
-    paint(row, 8, row, 12, null, false, "FF000000", { horizontal: "left", vertical: "middle" });
+    range(row, 1, row, 2, 4); setCell(row, 1, "DATOS DEL COLABORADOR", 4);
+    range(row, 3, row, 4, 7); setCell(row, 3, document.getElementById("colaborador").value.toUpperCase(), 7);
+    range(row, 5, row, 7, 4); setCell(row, 5, "CONTACTO DEL PROVEEDOR", 4);
+    range(row, 8, row, 12, 6); setCell(row, 8, document.getElementById("contactoProveedor").value.toUpperCase(), 6);
 
     row++;
-    ws.mergeCells(`A${row}:B${row}`); ws.getCell(`A${row}`).value = "CORREO DEL COLABORADOR";
-    paint(row, 1, row, 2, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.mergeCells(`C${row}:D${row}`); ws.getCell(`C${row}`).value = document.getElementById("correoColaborador").value;
-    paint(row, 3, row, 4, null, false, "FF000000", { horizontal: "left", vertical: "middle" });
-    ws.mergeCells(`E${row}:G${row}`); ws.getCell(`E${row}`).value = "VISITA REALIZADA POR:";
-    paint(row, 5, row, 7, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.mergeCells(`H${row}:I${row}`); ws.getCell(`H${row}`).value = document.getElementById("visitaRealizadaPor").value.toUpperCase();
-    paint(row, 8, row, 9, null, true, "FF000000", { horizontal: "left", vertical: "middle" });
-    ws.getCell(`J${row}`).value = "CELULAR / RPM";
-    paint(row, 10, row, 10, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.mergeCells(`K${row}:L${row}`); ws.getCell(`K${row}`).value = document.getElementById("celularRpm").value;
-    paint(row, 11, row, 12, null, false, "FF000000", { horizontal: "center", vertical: "middle" });
+    range(row, 1, row, 2, 4); setCell(row, 1, "CORREO DEL COLABORADOR", 4);
+    range(row, 3, row, 4, 6); setCell(row, 3, document.getElementById("correoColaborador").value, 6);
+    range(row, 5, row, 7, 4); setCell(row, 5, "VISITA REALIZADA POR:", 4);
+    range(row, 8, row, 9, 8); setCell(row, 8, document.getElementById("visitaRealizadaPor").value.toUpperCase(), 8);
+    setCell(row, 10, "CELULAR / RPM", 4);
+    range(row, 11, row, 12, 7); setCell(row, 11, document.getElementById("celularRpm").value, 7);
 
     row++;
-    ws.mergeCells(`A${row}:L${row}`);
-    ws.getCell(`A${row}`).value = "III.- DATOS DE LA EMERGENCIA";
-    paint(row, 1, row, 12, "FFD9D9D9", true, "FF000000", { horizontal: "left", vertical: "middle" }, 8.5);
+    range(row, 1, row, 12, 3); setCell(row, 1, "III.- DATOS DE LA EMERGENCIA", 3);
 
     row++;
-    ws.mergeCells(`A${row}:C${row}`); ws.getCell(`A${row}`).value = "Fecha de asignación de la Emergencia";
-    paint(row, 1, row, 3, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.getCell(`D${row}`).value = fmtD(document.getElementById("fechaAsignacion").value);
-    paint(row, 4, row, 4, null, false, "FF000000", { horizontal: "center", vertical: "middle" });
-    ws.mergeCells(`E${row}:G${row}`); ws.getCell(`E${row}`).value = "N° Ticket Atencion";
-    paint(row, 5, row, 7, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.getCell(`H${row}`).value = document.getElementById("numTicket").value.toUpperCase();
-    paint(row, 8, row, 8, null, false, "FF000000", { horizontal: "center", vertical: "middle" });
-    ws.getCell(`I${row}`).value = "Hora Apertura Ticket";
-    paint(row, 9, row, 9, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.getCell(`J${row}`).value = document.getElementById("horaApertura").value;
-    paint(row, 10, row, 10, null, false, "FF000000", { horizontal: "center", vertical: "middle" });
-    ws.getCell(`K${row}`).value = "Hora Cierre Ticket";
-    paint(row, 11, row, 11, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.getCell(`L${row}`).value = document.getElementById("horaCierre").value;
-    paint(row, 12, row, 12, null, false, "FF000000", { horizontal: "center", vertical: "middle" });
+    range(row, 1, row, 3, 4); setCell(row, 1, "Fecha de asignación de la Emergencia", 4);
+    setCell(row, 4, fmtD(document.getElementById("fechaAsignacion").value), 7);
+    range(row, 5, row, 7, 4); setCell(row, 5, "N° Ticket Atencion", 4);
+    setCell(row, 8, document.getElementById("numTicket").value.toUpperCase(), 7);
+    setCell(row, 9, "Hora Apertura Ticket", 4);
+    setCell(row, 10, document.getElementById("horaApertura").value, 7);
+    setCell(row, 11, "Hora Cierre Ticket", 4);
+    setCell(row, 12, document.getElementById("horaCierre").value, 7);
 
     row++;
-    ws.mergeCells(`A${row}:L${row}`);
-    ws.getCell(`A${row}`).value = "IV.- TIEMPO DE EJECUCION";
-    paint(row, 1, row, 12, "FFD9D9D9", true, "FF000000", { horizontal: "left", vertical: "middle" }, 8.5);
+    range(row, 1, row, 12, 3); setCell(row, 1, "IV.- TIEMPO DE EJECUCION", 3);
 
     row++;
-    ws.mergeCells(`A${row}:C${row}`); ws.getCell(`A${row}`).value = "Fecha de Inicio de Trabajos";
-    paint(row, 1, row, 3, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.getCell(`D${row}`).value = fmtD(document.getElementById("fechaInicio").value);
-    paint(row, 4, row, 4, null, false, "FF000000", { horizontal: "center", vertical: "middle" });
-    ws.mergeCells(`E${row}:G${row}`); ws.getCell(`E${row}`).value = "Fecha de Termino de Trabajos";
-    paint(row, 5, row, 7, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.getCell(`H${row}`).value = fmtD(document.getElementById("fechaTermino").value);
-    paint(row, 8, row, 8, null, false, "FF000000", { horizontal: "center", vertical: "middle" });
-    ws.getCell(`I${row}`).value = "Tiempo de ejecución";
-    paint(row, 9, row, 9, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.mergeCells(`J${row}:K${row}`); ws.getCell(`J${row}`).value = Number(document.getElementById("diasEjecucion").value || 1);
-    paint(row, 10, row, 11, null, true, "FF000000", { horizontal: "center", vertical: "middle" });
-    ws.getCell(`L${row}`).value = "Dias";
-    paint(row, 12, row, 12, "FFC00000", true, "FFFFFFFF", { horizontal: "center", vertical: "middle" });
+    range(row, 1, row, 3, 4); setCell(row, 1, "Fecha de Inicio de Trabajos", 4);
+    setCell(row, 4, fmtD(document.getElementById("fechaInicio").value), 7);
+    range(row, 5, row, 7, 4); setCell(row, 5, "Fecha de Termino de Trabajos", 4);
+    setCell(row, 8, fmtD(document.getElementById("fechaTermino").value), 7);
+    setCell(row, 9, "Tiempo de ejecución", 4);
+    range(row, 10, row, 11, 8); setCell(row, 10, Number(document.getElementById("diasEjecucion").value || 1), 8, true);
+    setCell(row, 12, "Dias", 5);
 
     row++;
-    ws.mergeCells(`A${row}:L${row}`);
-    ws.getCell(`A${row}`).value = "V.- STATUS Y CUMPLIMIENTO DE ACTIVIDADES";
-    paint(row, 1, row, 12, "FFD9D9D9", true, "FF000000", { horizontal: "left", vertical: "middle" }, 8.5);
+    range(row, 1, row, 12, 3); setCell(row, 1, "V.- STATUS Y CUMPLIMIENTO DE ACTIVIDADES", 3);
 
     row++;
-    ws.mergeCells(`A${row}:K${row}`); ws.getCell(`A${row}`).value = "V1. ANTECEDENTES Y ACCIONES CORRECTIVAS";
-    paint(row, 1, row, 11, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
-    ws.getCell(`L${row}`).value = "(*) (**)";
-    paint(row, 12, row, 12, "FFC00000", true, "FFFFFFFF", { horizontal: "center", vertical: "middle" });
+    range(row, 1, row, 11, 4); setCell(row, 1, "V1. ANTECEDENTES Y ACCIONES CORRECTIVAS", 4);
+    setCell(row, 12, "(*) (**)", 5);
+
+    function calcWrappedRowHeight(txt, minH = 24) {
+      const str = String(txt || "");
+      const lines = str.split(/\r?\n/).reduce((acc, seg) => acc + Math.max(1, Math.ceil(seg.length / 95)), 0);
+      return Math.max(minH, lines * 14 + 8);
+    }
 
     const antSummary = appState.ant.map((a, i) => (i + 1) + ") " + a.toUpperCase()).join(" | ");
     const trabSummary = appState.trab.map((t, i) => (i + 1) + ") " + t.toUpperCase()).join(" | ");
     const inspSummary = document.getElementById("v1Insp").value.toUpperCase();
 
-    row++;
-    ws.getRow(row).height = 24;
-    ws.mergeCells(`A${row}:L${row}`);
-    ws.getCell(`A${row}`).value = "1. ANTECEDENTES: " + antSummary;
-    paint(row, 1, row, 12, null, false, "FF000000", { horizontal: "left", vertical: "middle", wrapText: true });
+    const antFullTxt = "1. ANTECEDENTES: " + antSummary;
+    row++; rowHeights.set(row, calcWrappedRowHeight(antFullTxt, 24));
+    range(row, 1, row, 12, 6); setCell(row, 1, antFullTxt, 6);
+
+    const trabFullTxt = "2. SOLUCIÓN Y ACCIONES EJECUTADAS: " + trabSummary;
+    row++; rowHeights.set(row, calcWrappedRowHeight(trabFullTxt, 24));
+    range(row, 1, row, 12, 6); setCell(row, 1, trabFullTxt, 6);
+
+    const inspFullTxt = "3. INSPECCIÓN INTERNA Y SEGURIDAD: " + inspSummary;
+    row++; rowHeights.set(row, calcWrappedRowHeight(inspFullTxt, 24));
+    range(row, 1, row, 12, 6); setCell(row, 1, inspFullTxt, 6);
 
     row++;
-    ws.getRow(row).height = 24;
-    ws.mergeCells(`A${row}:L${row}`);
-    ws.getCell(`A${row}`).value = "2. SOLUCIÓN Y ACCIONES EJECUTADAS: " + trabSummary;
-    paint(row, 1, row, 12, null, false, "FF000000", { horizontal: "left", vertical: "middle", wrapText: true });
-
-    row++;
-    ws.getRow(row).height = 24;
-    ws.mergeCells(`A${row}:L${row}`);
-    ws.getCell(`A${row}`).value = "3. INSPECCIÓN INTERNA Y SEGURIDAD: " + inspSummary;
-    paint(row, 1, row, 12, null, false, "FF000000", { horizontal: "left", vertical: "middle", wrapText: true });
-
-    row++;
-    ws.mergeCells(`A${row}:L${row}`);
-    ws.getCell(`A${row}`).value = "V2. ACCIONES PREVENTIVAS FUTURAS";
-    paint(row, 1, row, 12, "FFC00000", true, "FFFFFFFF", { horizontal: "left", vertical: "middle" });
+    range(row, 1, row, 12, 4); setCell(row, 1, "V2. ACCIONES PREVENTIVAS FUTURAS", 4);
 
     ["v2_1", "v2_2", "v2_3"].forEach((id, idx) => {
-      row++;
-      ws.getRow(row).height = 18;
-      ws.mergeCells(`A${row}:L${row}`);
-      ws.getCell(`A${row}`).value = (idx + 1) + ". " + document.getElementById(id).value.toUpperCase();
-      paint(row, 1, row, 12, null, false, "FF000000", { horizontal: "left", vertical: "middle", wrapText: true });
+      const v2Txt = (idx + 1) + ". " + document.getElementById(id).value.toUpperCase();
+      row++; rowHeights.set(row, calcWrappedRowHeight(v2Txt, 18));
+      range(row, 1, row, 12, 6); setCell(row, 1, v2Txt, 6);
     });
 
     row++;
-    ws.mergeCells(`A${row}:L${row}`);
-    ws.getCell(`A${row}`).value = "(*) EN CASO DE ROBOS: NOMBRE DE INVOLUCRADOS, NOMBRE DEL QUE HIZO LA DENUNCIA , FOTOS POR DONDE INGRESARON";
-    paint(row, 1, row, 12, null, false, "FF000000", { horizontal: "left", vertical: "middle" }, 7.5);
+    range(row, 1, row, 12, 10); setCell(row, 1, "(*) EN CASO DE ROBOS: NOMBRE DE INVOLUCRADOS, NOMBRE DEL QUE HIZO LA DENUNCIA , FOTOS POR DONDE INGRESARON", 10);
 
     row++;
-    ws.mergeCells(`A${row}:L${row}`);
-    ws.getCell(`A${row}`).value = "(**) EN CASO DE CAMBIO DE CERRADURA: FOTOS DE CARGOS Y CARGOS DE ENTREGA DE LLAVES A OPERADORES Y CENTRO DE CONTROL DE LLAVES (NOC-TU y CORFAMET)";
-    paint(row, 1, row, 12, null, false, "FF000000", { horizontal: "left", vertical: "middle" }, 7.5);
+    range(row, 1, row, 12, 10); setCell(row, 1, "(**) EN CASO DE CAMBIO DE CERRADURA: FOTOS DE CARGOS Y CARGOS DE ENTREGA DE LLAVES A OPERADORES Y CENTRO DE CONTROL DE LLAVES (NOC-TU y CORFAMET)", 10);
 
     row++;
-    ws.mergeCells(`A${row}:L${row}`);
-    ws.getCell(`A${row}`).value = "VI.- INFORME FOTOGRAFICO (AGREGAR MAS FOTOS DE SER NECESARIO)";
-    paint(row, 1, row, 12, "FFD9D9D9", true, "FF000000", { horizontal: "left", vertical: "middle" }, 8.5);
+    range(row, 1, row, 12, 3); setCell(row, 1, "VI.- INFORME FOTOGRAFICO (AGREGAR MAS FOTOS DE SER NECESARIO)", 3);
 
     row++;
     const frames = getOrderedFrames();
-
-    // Anchos aproximados en px por columna para centrar con tolerancia dentro de cada cuadro
-    const colPx = colWidths.map(w => Math.round(w * 7.2));
     const rowPt = 156;
     const rowPx = Math.round(rowPt * 1.333);
 
-    function spanPx(startColIdx, endColIdx) {
+    function spanPx(s, e) {
       let sum = 0;
-      for (let c = startColIdx; c <= endColIdx; c++) sum += (colPx[c] || 40);
+      for (let c = s; c <= e; c++) sum += (colPx[c] || 40);
       return sum;
     }
-
-    function pxToColOffset(startColIdx, offsetPx) {
+    function pxToAnchor(startColIdx, offsetPx) {
       let rem = Math.max(0, offsetPx);
       let cIdx = startColIdx;
       while (cIdx < colPx.length - 1 && rem >= colPx[cIdx]) {
         rem -= colPx[cIdx];
         cIdx++;
       }
-      return cIdx + (rem / Math.max(1, colPx[cIdx]));
+      return { col: cIdx, colOffEmu: Math.round(rem * 9525) };
     }
-
-    function addFrameImage(ph, startColIdx, endColIdx, rowIdx, isPair, pairIndex) {
+    function addNativeImage(ph, startColIdx, endColIdx, rowIdx1, isPair, pairIndex) {
       if (!ph || !ph.dataUrl) return;
-      const imgId = wb.addImage({ base64: stripBase64(ph.dataUrl), extension: "jpeg" });
+      const mIdx = mediaFiles.length + 1;
+      mediaFiles.push({ name: `xl/media/image${mIdx}.jpeg`, ext: "jpeg", data: OfflineZip.b64ToBytes(stripBase64(ph.dataUrl)) });
       const totalW = spanPx(startColIdx, endColIdx);
-      const padX = 12;
-      const padY = 12;
+      const padX = 12, padY = 12;
       const availH = Math.max(40, rowPx - padY * 2);
-
+      let dims, xPx, yPx;
       if (isPair) {
         const gapPx = 10;
         const slotW = Math.max(40, Math.floor((totalW - padX * 2 - gapPx) / 2));
-        const dims = fitDims(ph.width, ph.height, slotW, availH);
+        dims = fitDims(ph.width, ph.height, slotW, availH);
         const slotStartPx = padX + pairIndex * (slotW + gapPx);
-        const xPx = slotStartPx + Math.max(0, Math.floor((slotW - dims.width) / 2));
-        const yPx = padY + Math.max(0, Math.floor((availH - dims.height) / 2));
-        ws.addImage(imgId, {
-          tl: { col: pxToColOffset(startColIdx, xPx), row: (rowIdx - 1) + (yPx / rowPx) },
-          ext: dims
-        });
+        xPx = slotStartPx + Math.max(0, Math.floor((slotW - dims.width) / 2));
+        yPx = padY + Math.max(0, Math.floor((availH - dims.height) / 2));
       } else {
         const availW = Math.max(50, totalW - padX * 2);
-        const dims = fitDims(ph.width, ph.height, availW, availH);
-        const xPx = padX + Math.max(0, Math.floor((availW - dims.width) / 2));
-        const yPx = padY + Math.max(0, Math.floor((availH - dims.height) / 2));
-        ws.addImage(imgId, {
-          tl: { col: pxToColOffset(startColIdx, xPx), row: (rowIdx - 1) + (yPx / rowPx) },
-          ext: dims
-        });
+        dims = fitDims(ph.width, ph.height, availW, availH);
+        xPx = padX + Math.max(0, Math.floor((availW - dims.width) / 2));
+        yPx = padY + Math.max(0, Math.floor((availH - dims.height) / 2));
       }
+      const anc = pxToAnchor(startColIdx, xPx);
+      drawings.push({
+        mediaIdx: mIdx,
+        fromCol: anc.col, fromColOff: anc.colOffEmu,
+        fromRow: rowIdx1 - 1, fromRowOff: Math.round(yPx * 9525),
+        cx: dims.width * 9525, cy: dims.height * 9525
+      });
     }
 
-    for (let i = 0; frames.length > i; i += 2) {
-      const L = frames[i];
-      const R = frames[i + 1] || null;
-      ws.getRow(row).height = rowPt;
-      ws.mergeCells(`A${row}:E${row}`);
-      ws.mergeCells(`G${row}:L${row}`);
-      paint(row, 1, row, 5);
-      paint(row, 7, row, 12);
+    for (let i = 0; i < frames.length; i += 2) {
+      const L = frames[i], R = frames[i + 1] || null;
+      rowHeights.set(row, rowPt);
+      range(row, 1, row, 5, 7);
+      range(row, 7, row, 12, 7);
 
       if (L) {
-        if (L.photos.length === 2) {
-          addFrameImage(L.photos[0], 0, 4, row, true, 0);
-          addFrameImage(L.photos[1], 0, 4, row, true, 1);
-        } else {
-          addFrameImage(L.photos[0], 0, 4, row, false, 0);
-        }
+        if (L.photos.length === 2) { addNativeImage(L.photos[0], 0, 4, row, true, 0); addNativeImage(L.photos[1], 0, 4, row, true, 1); }
+        else addNativeImage(L.photos[0], 0, 4, row, false, 0);
       }
       if (R) {
-        if (R.photos.length === 2) {
-          addFrameImage(R.photos[0], 6, 11, row, true, 0);
-          addFrameImage(R.photos[1], 6, 11, row, true, 1);
-        } else {
-          addFrameImage(R.photos[0], 6, 11, row, false, 0);
-        }
+        if (R.photos.length === 2) { addNativeImage(R.photos[0], 6, 11, row, true, 0); addNativeImage(R.photos[1], 6, 11, row, true, 1); }
+        else addNativeImage(R.photos[0], 6, 11, row, false, 0);
       }
 
-      const hdrRow = row + 1;
-      ws.getCell(`A${hdrRow}`).value = "ÍTEM";
-      ws.mergeCells(`B${hdrRow}:E${hdrRow}`);
-      ws.getCell(`B${hdrRow}`).value = "PARTIDA";
-      paint(hdrRow, 1, hdrRow, 5, "FFF2F2F2", true, "FF000000", { horizontal: "center", vertical: "middle" });
+      const hRow = row + 1;
+      setCell(hRow, 1, "ÍTEM", 9);
+      range(hRow, 2, hRow, 5, 9); setCell(hRow, 2, "PARTIDA", 9);
+      setCell(hRow, 7, "ÍTEM", 9);
+      range(hRow, 8, hRow, 12, 9); setCell(hRow, 8, "PARTIDA", 9);
 
-      ws.getCell(`G${hdrRow}`).value = "ÍTEM";
-      ws.mergeCells(`H${hdrRow}:L${hdrRow}`);
-      ws.getCell(`H${hdrRow}`).value = "PARTIDA";
-      paint(hdrRow, 7, hdrRow, 12, "FFF2F2F2", true, "FF000000", { horizontal: "center", vertical: "middle" });
-
-      const valRow = row + 2;
-      ws.getRow(valRow).height = 20;
-      ws.getCell(`A${valRow}`).value = L ? L.item : "";
-      ws.mergeCells(`B${valRow}:E${valRow}`);
-      ws.getCell(`B${valRow}`).value = L ? L.partida.toUpperCase() : "";
-      paint(valRow, 1, valRow, 5, null, true, "FF000000", { horizontal: "center", vertical: "middle", wrapText: true });
-
-      ws.getCell(`G${valRow}`).value = R ? R.item : "";
-      ws.mergeCells(`H${valRow}:L${valRow}`);
-      ws.getCell(`H${valRow}`).value = R ? R.partida.toUpperCase() : "";
-      paint(valRow, 7, valRow, 12, null, true, "FF000000", { horizontal: "center", vertical: "middle", wrapText: true });
+      const vRow = row + 2;
+      rowHeights.set(vRow, 20);
+      setCell(vRow, 1, L ? L.item : "", 8);
+      range(vRow, 2, vRow, 5, 8); setCell(vRow, 2, L ? L.partida.toUpperCase() : "", 8);
+      setCell(vRow, 7, R ? R.item : "", 8);
+      range(vRow, 8, vRow, 12, 8); setCell(vRow, 8, R ? R.partida.toUpperCase() : "", 8);
 
       row += 4;
     }
@@ -2296,37 +2729,398 @@
     const empFirma = document.getElementById("empresaFirma").value.toUpperCase();
     const visitPor = document.getElementById("visitaRealizadaPor").value.toUpperCase();
 
-    ws.mergeCells(`A${row}:E${row}`);
-    ws.getCell(`A${row}`).value = `ELABORADO POR (${empFirma})`;
-    paint(row, 1, row, 5, "FFC00000", true, "FFFFFFFF", { horizontal: "center", vertical: "middle" });
+    range(row, 1, row, 5, 5); setCell(row, 1, `ELABORADO POR (${empFirma})`, 5);
+    range(row, 7, row, 12, 5); setCell(row, 7, "CONFORMIDAD / SUPERVISIÓN", 5);
 
-    ws.mergeCells(`G${row}:L${row}`);
-    ws.getCell(`G${row}`).value = "CONFORMIDAD / SUPERVISIÓN";
-    paint(row, 7, row, 12, "FFC00000", true, "FFFFFFFF", { horizontal: "center", vertical: "middle" });
+    row++; rowHeights.set(row, 38);
+    range(row, 1, row, 5, 11); setCell(row, 1, `_______________________________\n${visitPor}`, 11);
+    range(row, 7, row, 12, 11); setCell(row, 7, "_______________________________\nSUPERVISOR / CLIENTE", 11);
 
-    row++;
-    ws.getRow(row).height = 38;
-    ws.mergeCells(`A${row}:E${row}`);
-    ws.getCell(`A${row}`).value = `_______________________________\n${visitPor}`;
-    paint(row, 1, row, 5, null, true, "FF000000", { horizontal: "center", vertical: "bottom", wrapText: true });
+    // Serialize XML parts
+    const colsXml = colWidths.map((w, i) => `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("");
+    const sortedRows = Array.from(rowsMap.keys()).sort((a, b) => a - b);
+    let sheetRowsXml = "";
+    for (const r of sortedRows) {
+      const ht = rowHeights.has(r) ? ` ht="${rowHeights.get(r)}" customHeight="1"` : "";
+      const cMap = rowsMap.get(r);
+      const sortedCols = Array.from(cMap.keys()).sort((a, b) => a - b);
+      let cellsXml = "";
+      for (const c of sortedCols) {
+        const cell = cMap.get(c);
+        const ref = `${colLetter(c)}${r}`;
+        if (cell.isNum && cell.val !== "" && !isNaN(Number(cell.val))) {
+          cellsXml += `<c r="${ref}" s="${cell.styleId}"><v>${Number(cell.val)}</v></c>`;
+        } else {
+          cellsXml += `<c r="${ref}" s="${cell.styleId}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(cell.val)}</t></is></c>`;
+        }
+      }
+      sheetRowsXml += `<row r="${r}"${ht}>${cellsXml}</row>`;
+    }
 
-    ws.mergeCells(`G${row}:L${row}`);
-    ws.getCell(`G${row}`).value = "_______________________________\nSUPERVISOR / CLIENTE";
-    paint(row, 7, row, 12, null, true, "FF000000", { horizontal: "center", vertical: "bottom", wrapText: true });
+    const mergesXml = merges.length ? `<mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>` : "";
+    const drawingTag = drawings.length ? `<drawing r:id="rId1"/>` : "";
 
-    return await wb.xlsx.writeBuffer();
+    const worksheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <cols>${colsXml}</cols>
+  <sheetData>${sheetRowsXml}</sheetData>
+  ${mergesXml}
+  ${drawingTag}
+</worksheet>`;
+
+    const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="7">
+    <font><sz val="8"/><color rgb="FF000000"/><name val="Tahoma"/></font>
+    <font><sz val="7"/><color rgb="FF000000"/><name val="Tahoma"/></font>
+    <font><b/><sz val="9"/><color rgb="FF000000"/><name val="Tahoma"/></font>
+    <font><b/><sz val="8.5"/><color rgb="FF000000"/><name val="Tahoma"/></font>
+    <font><b/><sz val="8"/><color rgb="FFFFFFFF"/><name val="Tahoma"/></font>
+    <font><b/><sz val="8"/><color rgb="FF000000"/><name val="Tahoma"/></font>
+    <font><sz val="7.5"/><color rgb="FF000000"/><name val="Tahoma"/></font>
+  </fonts>
+  <fills count="5">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFD9D9D9"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFC00000"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FF000000"/></left>
+      <right style="thin"><color rgb="FF000000"/></right>
+      <top style="thin"><color rgb="FF000000"/></top>
+      <bottom style="thin"><color rgb="FF000000"/></bottom>
+      <diagonal/>
+    </border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="12">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+    <xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="middle" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="3" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="middle"/></xf>
+    <xf numFmtId="0" fontId="4" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="middle" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="4" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="middle" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="middle" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="middle" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="5" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="middle" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="5" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="middle"/></xf>
+    <xf numFmtId="0" fontId="6" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="middle" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="5" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="bottom" wrapText="1"/></xf>
+  </cellXfs>
+</styleSheet>`;
+
+    const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="${sheetName}" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`;
+
+    const wbRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+    const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+    const zipEntries = [
+      { name: "_rels/.rels", data: rootRelsXml },
+      { name: "xl/workbook.xml", data: workbookXml },
+      { name: "xl/_rels/workbook.xml.rels", data: wbRelsXml },
+      { name: "xl/styles.xml", data: stylesXml },
+      { name: "xl/worksheets/sheet1.xml", data: worksheetXml }
+    ];
+
+    const hasPng = mediaFiles.some(m => m.ext === "png");
+    const hasJpeg = mediaFiles.some(m => m.ext === "jpeg");
+
+    if (drawings.length > 0) {
+      const sheetRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/>
+</Relationships>`;
+
+      const drawingRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  ${mediaFiles.map((m, idx) => `<Relationship Id="rId${idx+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image${idx+1}.${m.ext}"/>`).join("")}
+</Relationships>`;
+
+      const anchorsXml = drawings.map((d, idx) => `<xdr:oneCellAnchor>
+  <xdr:from><xdr:col>${d.fromCol}</xdr:col><xdr:colOff>${d.fromColOff}</xdr:colOff><xdr:row>${d.fromRow}</xdr:row><xdr:rowOff>${d.fromRowOff}</xdr:rowOff></xdr:from>
+  <xdr:ext cx="${d.cx}" cy="${d.cy}"/>
+  <xdr:pic>
+    <xdr:nvPicPr><xdr:cNvPr id="${idx+2}" name="Picture ${idx+1}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>
+    <xdr:blipFill><a:blip r:embed="rId${d.mediaIdx}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>
+    <xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr>
+  </xdr:pic>
+  <xdr:clientData/>
+</xdr:oneCellAnchor>`).join("");
+
+      const drawingXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  ${anchorsXml}
+</xdr:wsDr>`;
+
+      zipEntries.push(
+        { name: "xl/worksheets/_rels/sheet1.xml.rels", data: sheetRelsXml },
+        { name: "xl/drawings/drawing1.xml", data: drawingXml },
+        { name: "xl/drawings/_rels/drawing1.xml.rels", data: drawingRelsXml }
+      );
+      for (const m of mediaFiles) zipEntries.push({ name: m.name, data: m.data });
+    }
+
+    const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  ${hasPng ? '<Default Extension="png" ContentType="image/png"/>' : ''}
+  ${hasJpeg ? '<Default Extension="jpeg" ContentType="image/jpeg"/>' : ''}
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  ${drawings.length > 0 ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : ''}
+</Types>`;
+
+    zipEntries.unshift({ name: "[Content_Types].xml", data: contentTypesXml });
+    return OfflineZip.buildZipUint8(zipEntries);
+  }
+
+  /* Persistencia automática local (IndexedDB) con proyectos dinámicos (1 inicial + "+ Proyecto") */
+  const OfflineStore = (() => {
+    const DB_NAME = "f20_offline_db";
+    const STORE_NAME = "draft";
+    function openDb() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) return resolve(null);
+        try {
+          const req = indexedDB.open(DB_NAME, 4);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (_) { resolve(null); }
+      });
+    }
+    function metaKey(id) { return `dyn_${id}_meta`; }
+    function photosKey(id) { return `dyn_${id}_photos`; }
+
+    async function loadRegistry() {
+      const db = await openDb();
+      if (!db) return { projectIds: ["proj_1"], currentProjectId: "proj_1" };
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const req = tx.objectStore(STORE_NAME).get("dyn_registry");
+          req.onsuccess = () => {
+            const r = req.result;
+            if (r && Array.isArray(r.projectIds) && r.projectIds.length) {
+              const ids = r.projectIds.slice(0, MAX_RECOMMENDED_PROJECTS);
+              const cur = ids.includes(r.currentProjectId) ? r.currentProjectId : ids[0];
+              resolve({ projectIds: ids, currentProjectId: cur });
+            } else {
+              resolve({ projectIds: ["proj_1"], currentProjectId: "proj_1" });
+            }
+          };
+          req.onerror = () => resolve({ projectIds: ["proj_1"], currentProjectId: "proj_1" });
+        } catch (_) {
+          resolve({ projectIds: ["proj_1"], currentProjectId: "proj_1" });
+        }
+      });
+    }
+
+    async function saveRegistry() {
+      const db = await openDb();
+      if (!db) return;
+      try {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put({
+          projectIds: appState.projectIds,
+          currentProjectId: appState.currentProjectId
+        }, "dyn_registry");
+      } catch (_) {}
+    }
+
+    async function saveDraft(includePhotos = false, projId = appState.currentProjectId) {
+      const db = await openDb();
+      if (!db) return;
+      const fields = {};
+      ["partidaPrincipal","nombreSitio","codigoSiterra","direccion","distrito","provincia","departamento",
+       "tipoTorre","alturaTorre","tipoSitio","colaborador","correoColaborador","contactoProveedor",
+       "visitaRealizadaPor","celularRpm","empresaFirma","fechaAsignacion","numTicket","horaApertura",
+       "horaCierre","fechaInicio","fechaTermino","diasEjecucion","v1Insp","v2_1","v2_2","v2_3"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) fields[id] = el.value;
+      });
+      const metaPayload = {
+        preset: appState.preset,
+        ant: appState.ant,
+        trab: appState.trab,
+        gps: appState.gps,
+        fields
+      };
+      try {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        store.put(metaPayload, metaKey(projId));
+        if (includePhotos) {
+          store.put(appState.photos, photosKey(projId));
+        }
+      } catch (_) {}
+    }
+
+    async function loadDraft(projId = appState.currentProjectId) {
+      const db = await openDb();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const store = tx.objectStore(STORE_NAME);
+          const reqMeta = store.get(metaKey(projId));
+          const reqPhotos = store.get(photosKey(projId));
+          // Migración automática si existía un borrador previo en versión anterior
+          const reqLegacyMeta = projId === "proj_1" ? store.get("meta") : null;
+          const reqLegacyPhotos = projId === "proj_1" ? store.get("photos") : null;
+          const reqLegacyProj0 = projId === "proj_1" ? store.get("proj_0_meta") : null;
+          const reqLegacyProj0Ph = projId === "proj_1" ? store.get("proj_0_photos") : null;
+
+          tx.oncomplete = () => {
+            const m = reqMeta.result
+              || (reqLegacyMeta && reqLegacyMeta.result)
+              || (reqLegacyProj0 && reqLegacyProj0.result);
+            if (!m || !m.fields) return resolve(false);
+            Object.entries(m.fields).forEach(([id, val]) => {
+              const el = document.getElementById(id);
+              if (el && val !== undefined) el.value = val;
+            });
+            if (Array.isArray(m.ant) && m.ant.length) appState.ant = m.ant;
+            if (Array.isArray(m.trab) && m.trab.length) appState.trab = m.trab;
+
+            const ph = reqPhotos.result
+              || (reqLegacyPhotos && reqLegacyPhotos.result)
+              || (reqLegacyProj0Ph && reqLegacyProj0Ph.result)
+              || m.photos;
+            if (Array.isArray(ph)) appState.photos = ph;
+
+            if (m.gps) appState.gps = m.gps;
+            if (m.preset) appState.preset = m.preset;
+            resolve(true);
+          };
+          tx.onerror = () => resolve(false);
+        } catch (_) { resolve(false); }
+      });
+    }
+
+    async function refreshAllSummaries() {
+      const db = await openDb();
+      if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const store = tx.objectStore(STORE_NAME);
+          const reqs = appState.projectIds.map(pid => ({
+            pid,
+            mReq: store.get(metaKey(pid)),
+            pReq: store.get(photosKey(pid))
+          }));
+
+          tx.oncomplete = () => {
+            reqs.forEach(({ pid, mReq, pReq }) => {
+              const m = mReq.result;
+              const ph = pReq.result || [];
+              if (!m || !m.fields) {
+                appState.projectSummaries[pid] = { label: "Sin estación", hasData: false };
+                return;
+              }
+              const sitio = (m.fields.nombreSitio || "").trim().toUpperCase();
+              const cod = (m.fields.codigoSiterra || "").trim().toUpperCase();
+              const count = Array.isArray(ph) ? ph.length : 0;
+              const hasData = Boolean(sitio || cod || count > 0);
+              let label = "Sin estación";
+              if (sitio) label = sitio;
+              else if (cod) label = cod;
+              else if (count > 0) label = `${count} foto(s)`;
+              if (hasData && count > 0 && (sitio || cod)) label += ` (${count})`;
+              appState.projectSummaries[pid] = { label, hasData };
+            });
+            resolve();
+          };
+          tx.onerror = () => resolve();
+        } catch (_) { resolve(); }
+      });
+    }
+
+    async function clearDraft(projId = appState.currentProjectId) {
+      const db = await openDb();
+      if (!db) return;
+      try {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        store.delete(metaKey(projId));
+        store.delete(photosKey(projId));
+        if (projId === "proj_1") {
+          store.delete("meta");
+          store.delete("photos");
+          store.delete("proj_0_meta");
+          store.delete("proj_0_photos");
+        }
+      } catch (_) {}
+    }
+
+    return { loadRegistry, saveRegistry, saveDraft, loadDraft, refreshAllSummaries, clearDraft };
+  })();
+
+  let _saveTimer = null;
+  let _pendingPhotoSave = false;
+  function scheduleOfflineSave(includePhotos = false) {
+    if (includePhotos) _pendingPhotoSave = true;
+    clearTimeout(_saveTimer);
+    _saveTimer = setTimeout(() => {
+      const withPhotos = _pendingPhotoSave;
+      _pendingPhotoSave = false;
+      OfflineStore.saveDraft(withPhotos, appState.currentProjectId);
+    }, 500);
+  }
+
+  function updateConnectivityBadge() {
+    const badge = document.getElementById("netBadge");
+    if (!badge) return;
+    const online = typeof navigator !== "undefined" && navigator.onLine;
+    badge.textContent = online ? "ONLINE + OFFLINE" : "MODO SIN SEÑAL";
+    badge.style.color = online ? "#10B981" : "#FDE047";
+  }
+
+  async function getXlsxDataUniversal() {
+    return buildNativeOfflineXlsxUint8();
+  }
+
+  function getExportBaseName() {
+    const sitioRaw = (document.getElementById("nombreSitio").value || "").trim().toUpperCase();
+    const codRaw = (document.getElementById("codigoSiterra").value || "").trim().toUpperCase();
+    const sitio = sitioRaw ? sanitizeName(sitioRaw, "") : "";
+    const cod = codRaw ? sanitizeName(codRaw, "") : "";
+    if (sitio && cod) return `F20_${sitio}_${cod}`;
+    if (sitio) return `F20_${sitio}`;
+    if (cod) return `F20_${cod}`;
+    return "F20_ESTACION";
   }
 
   async function downloadXlsx() {
     const st = document.getElementById("statusMsg");
     try {
-      st.textContent = "Generando archivo .xlsx...";
-      const buf = await buildXlsxBuffer();
-      const cod = sanitizeName(document.getElementById("codigoSiterra").value, "SITERRA");
-      const sitio = sanitizeName(document.getElementById("nombreSitio").value, "SITIO");
+      st.textContent = "Generando archivo .xlsx (modo offline listo)...";
+      const buf = await getXlsxDataUniversal();
+      const base = getExportBaseName();
       const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-      saveBlob(blob, `F20_${cod}_${sitio}.xlsx`);
-      st.textContent = "Archivo .xlsx descargado correctamente.";
+      saveBlob(blob, `${base}.xlsx`);
+      st.textContent = `Archivo ${base}.xlsx descargado correctamente.`;
     } catch (err) {
       console.error(err);
       st.textContent = "Error al generar .xlsx: " + (err && err.message ? err.message : err);
@@ -2336,22 +3130,32 @@
   async function downloadZip() {
     const st = document.getElementById("statusMsg");
     try {
-      st.textContent = "Generando paquete .zip...";
-      const zip = new JSZip();
-      const cod = sanitizeName(document.getElementById("codigoSiterra").value, "SITERRA");
-      const sitio = sanitizeName(document.getElementById("nombreSitio").value, "SITIO");
-      const base = `F20_${cod}_${sitio}`;
-      zip.file(base + ".xlsx", await buildXlsxBuffer());
-      appState.photos.forEach((p, idx) => {
-        const b64 = stripBase64(p.dataUrl);
+      st.textContent = "Generando paquete .zip (modo offline listo)...";
+      const base = getExportBaseName();
+      const sitioRaw = (document.getElementById("nombreSitio").value || "").trim().toUpperCase();
+      const stationPrefix = sanitizeName(sitioRaw, "ESTACION");
+      const xlsxData = await getXlsxDataUniversal();
+
+      const entries = [{ name: base + ".xlsx", data: new Uint8Array(xlsxData) }];
+      const counters = {};
+      appState.photos.forEach((p) => {
+        const bytes = OfflineZip.b64ToBytes(stripBase64(p.dataUrl));
         let folder = sanitizeName(p.blockKey, "FOTOS");
-        if (p.blockKey === "04_ANTES") folder = "04_ANTECEDENTES_ANTES/04_" + String(p.subIndex + 1).padStart(2, "0");
-        else if (p.blockKey === "06_TRABAJOS") folder = "06_TRABAJOS_REALIZADOS/06_" + String(p.subIndex + 1).padStart(2, "0") + "/" + sanitizeName(p.phase, "FASE");
-        zip.file(folder + "/" + String(idx + 1).padStart(2, "0") + ".jpg", b64, { base64: true });
+        if (p.blockKey === "04_ANTES") {
+          const antLabel = sanitizeName(appState.ant[p.subIndex] || "", "");
+          folder = "04_ANTECEDENTES_ANTES/04_" + String(p.subIndex + 1).padStart(2, "0") + (antLabel ? "_" + antLabel.slice(0, 28) : "");
+        } else if (p.blockKey === "06_TRABAJOS") {
+          const trabLabel = sanitizeName(appState.trab[p.subIndex] || "", "");
+          folder = "06_TRABAJOS_REALIZADOS/06_" + String(p.subIndex + 1).padStart(2, "0") + (trabLabel ? "_" + trabLabel.slice(0, 24) : "") + "/" + sanitizeName(p.phase, "FASE");
+        }
+        counters[folder] = (counters[folder] || 0) + 1;
+        const photoFileName = `${stationPrefix}_${String(counters[folder]).padStart(2, "0")}.jpg`;
+        entries.push({ name: `${folder}/${photoFileName}`, data: bytes });
       });
-      const blob = await zip.generateAsync({ type: "blob" });
+      const zipBytes = OfflineZip.buildZipUint8(entries);
+      const blob = new Blob([zipBytes], { type: "application/zip" });
       saveBlob(blob, base + ".zip");
-      st.textContent = "Paquete " + base + ".zip descargado correctamente.";
+      st.textContent = "Paquete " + base + ".zip descargado correctamente (" + appState.photos.length + " fotos).";
     } catch (err) {
       console.error(err);
       st.textContent = "Error al generar .zip: " + (err && err.message ? err.message : err);
@@ -2359,11 +3163,34 @@
   }
 
   function saveBlob(blob, name) {
-    const u = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = u; a.download = name;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(u), 2000);
+    try {
+      // Puente opcional si el WebView APK expone interfaz nativa Android
+      if (window.Android && typeof window.Android.saveBase64File === "function") {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const b64 = String(reader.result || "").split(",")[1] || "";
+          window.Android.saveBase64File(b64, name, blob.type || "application/octet-stream");
+        };
+        reader.readAsDataURL(blob);
+        return;
+      }
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = u;
+      a.download = name;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(u), 8000);
+    } catch (_) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const w = window.open(reader.result, "_blank");
+        if (!w) alert("Activa el soporte de descargas en el WebView para guardar: " + name);
+      };
+      reader.readAsDataURL(blob);
+    }
   }
 
   function esc(s) {
