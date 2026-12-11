@@ -291,24 +291,31 @@
       font-size: 8.5px;
     }
     .slot-img {
-      height: 170px;
+      height: 178px;
+      padding: 8px;
       text-align: center;
       background: #FAFAFA;
     }
     .slot-img img {
       max-width: 100%;
-      max-height: 164px;
+      max-height: 160px;
       object-fit: contain;
+      display: inline-block;
     }
     .pair-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 4px;
+      gap: 8px;
+      padding: 2px;
+      height: 162px;
+      align-items: center;
     }
     .pair-grid img {
       width: 100%;
-      height: 160px;
-      object-fit: cover;
+      height: 100%;
+      max-height: 158px;
+      object-fit: contain;
+      background: #FFFFFF;
     }
 
     .sec-title {
@@ -787,27 +794,40 @@
   let LOGO_B64 = "";
 
   function initAtpLogoDataUrl() {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="1280" height="480">
-      <rect width="640" height="240" fill="#FFFFFF"/>
-      <g fill="none" stroke="#C81E2B" stroke-linecap="round" stroke-width="7.5">
-        <path d="M 192 52 A 22 22 0 0 1 236 52"/>
-        <path d="M 178 39 A 41 41 0 0 1 250 39"/>
-        <path d="M 164 26 A 60 60 0 0 1 264 26"/>
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 220" width="900" height="330">
+      <rect x="0" y="0" width="600" height="220" fill="#FFFFFF"/>
+
+      <!-- Tres arcos rojos superiores -->
+      <path d="M 176 48 A 24 24 0 0 1 224 48" fill="none" stroke="#C81E2B" stroke-width="7" stroke-linecap="round"/>
+      <path d="M 162 35 A 42 42 0 0 1 238 35" fill="none" stroke="#C81E2B" stroke-width="7" stroke-linecap="round"/>
+      <path d="M 148 22 A 60 60 0 0 1 252 22" fill="none" stroke="#C81E2B" stroke-width="7" stroke-linecap="round"/>
+
+      <!-- 'a' en gris -->
+      <path d="M 96 144 C 76 144 64 130 66 112 C 68 92 86 78 108 78 C 118 78 125 82 129 88 L 131 80 L 147 80 L 138 142 L 122 142 L 123 133 C 116 140 107 144 96 144 Z M 103 130 C 115 130 124 121 125 110 C 126 99 119 92 108 92 C 96 92 87 100 86 111 C 85 122 92 130 103 130 Z" fill="#595959"/>
+
+      <!-- 't' en rojo -->
+      <path d="M 184 58 L 201 58 L 196 80 L 222 80 L 218 95 L 193 95 L 185 124 C 183 129 186 131 192 131 L 205 131 L 201 144 L 182 144 C 169 144 164 136 168 122 L 176 95 L 160 95 L 164 80 L 179 80 Z" fill="#C81E2B"/>
+
+      <!-- 'p' en gris con trazo inferior -->
+      <path d="M 225 174 L 240 80 L 256 80 L 254 90 C 261 82 271 78 282 78 C 300 78 311 92 309 111 C 307 130 291 144 271 144 C 261 144 254 140 249 134 L 243 174 Z M 271 130 C 282 130 290 122 291 111 C 292 100 285 92 274 92 C 263 92 254 100 253 111 C 252 122 259 130 271 130 Z" fill="#595959"/>
+
+      <!-- TM -->
+      <path d="M 318 84 L 333 84 L 332 88 L 327 88 L 325 102 L 321 102 L 323 88 L 318 88 Z M 335 84 L 340 84 L 342 95 L 348 84 L 353 84 L 350 102 L 346 102 L 348 90 L 343 100 L 340 100 L 338 90 L 336 102 L 332 102 Z" fill="#595959"/>
+
+      <!-- ANDEAN TELECOM PARTNERS (bloques geométricos limpios) -->
+      <g fill="#4D4D4D">
+        <rect x="64" y="162" width="66" height="10" rx="2"/>
+        <rect x="64" y="182" width="176" height="11" rx="2"/>
       </g>
-      <text x="32" y="148" fill="#595959" font-family="Arial, Helvetica, sans-serif" font-style="italic" font-size="146" font-weight="400">a</text>
+
+      <!-- Separador vertical -->
+      <rect x="268" y="158" width="3" height="38" fill="#4D4D4D"/>
+
+      <!-- DIGITAL INFRASTRUCTURE -->
       <g fill="#C81E2B">
-        <path d="M 198 62 L 222 62 L 214 86 L 242 86 L 236 102 L 209 102 L 198 134 C 195 141 199 144 206 144 L 220 144 L 215 157 L 194 157 C 178 157 173 147 178 132 L 188 102 L 171 102 L 176 86 L 193 86 Z"/>
+        <rect x="286" y="162" width="76" height="10" rx="2"/>
+        <rect x="286" y="182" width="162" height="11" rx="2"/>
       </g>
-      <g fill="#595959">
-        <text x="236" y="148" font-family="Arial, Helvetica, sans-serif" font-style="italic" font-size="146" font-weight="400">p</text>
-        <path d="M 250 143 L 270 143 L 256 184 L 236 184 Z"/>
-        <text x="326" y="152" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700">TM</text>
-      </g>
-      <text x="36" y="196" fill="#4D4D4D" font-family="Arial, Helvetica, sans-serif" font-style="italic" font-size="22" font-weight="600">ANDEAN</text>
-      <text x="36" y="222" fill="#4D4D4D" font-family="Arial, Helvetica, sans-serif" font-style="italic" font-size="22" font-weight="600">TELECOM PARTNERS</text>
-      <line x1="296" y1="176" x2="296" y2="226" stroke="#4D4D4D" stroke-width="2.5"/>
-      <text x="314" y="196" fill="#C81E2B" font-family="Arial, Helvetica, sans-serif" font-style="italic" font-size="22" font-weight="700">DIGITAL</text>
-      <text x="314" y="222" fill="#C81E2B" font-family="Arial, Helvetica, sans-serif" font-style="italic" font-size="22" font-weight="700">INFRASTRUCTURE</text>
     </svg>`;
 
     return new Promise((resolve) => {
@@ -816,8 +836,8 @@
       const url = URL.createObjectURL(blob);
       img.onload = () => {
         const c = document.createElement("canvas");
-        c.width = 640;
-        c.height = 240;
+        c.width = 600;
+        c.height = 220;
         const ctx = c.getContext("2d");
         ctx.drawImage(img, 0, 0, c.width, c.height);
         URL.revokeObjectURL(url);
@@ -1935,7 +1955,7 @@
     const w = imgW || maxW;
     const h = imgH || maxH;
     const ratio = Math.min(maxW / w, maxH / h, 1);
-    return { width: Math.round(w * ratio), height: Math.round(h * ratio) };
+    return { width: Math.max(20, Math.round(w * ratio)), height: Math.max(20, Math.round(h * ratio)) };
   }
 
   async function buildXlsxBuffer() {
@@ -1944,7 +1964,8 @@
     const sName = sanitizeName("F20 - " + sitioRaw, "F20_SITIO").slice(0, 31);
     const ws = wb.addWorksheet(sName);
 
-    [5.86, 7.29, 8.71, 19.14, 4.71, 2.43, 6.43, 12.0, 10.71, 10.0, 6.14, 6.0].forEach((w, i) => {
+    const colWidths = [5.86, 7.29, 8.71, 19.14, 4.71, 2.43, 6.43, 12.0, 10.71, 10.0, 6.14, 6.0];
+    colWidths.forEach((w, i) => {
       ws.getColumn(i + 1).width = w;
     });
 
@@ -1978,8 +1999,8 @@
 
     if (LOGO_B64) {
       const lid = wb.addImage({ base64: stripBase64(LOGO_B64), extension: "png" });
-      const logoDims = fitDims(640, 240, 128, 48);
-      ws.addImage(lid, { tl: { col: 0.25, row: 1.08 }, ext: logoDims });
+      const logoDims = fitDims(600, 220, 126, 46);
+      ws.addImage(lid, { tl: { col: 0.25, row: 1.09 }, ext: logoDims });
     }
 
     let row = 3;
@@ -2168,23 +2189,62 @@
     row++;
     const frames = getOrderedFrames();
 
-    function addFrameImage(ph, colOffset, rowIdx, isPair, pairIndex) {
+    // Anchos aproximados en px por columna para centrar con tolerancia dentro de cada cuadro
+    const colPx = colWidths.map(w => Math.round(w * 7.2));
+    const rowPt = 156;
+    const rowPx = Math.round(rowPt * 1.333);
+
+    function spanPx(startColIdx, endColIdx) {
+      let sum = 0;
+      for (let c = startColIdx; c <= endColIdx; c++) sum += (colPx[c] || 40);
+      return sum;
+    }
+
+    function pxToColOffset(startColIdx, offsetPx) {
+      let rem = Math.max(0, offsetPx);
+      let cIdx = startColIdx;
+      while (cIdx < colPx.length - 1 && rem >= colPx[cIdx]) {
+        rem -= colPx[cIdx];
+        cIdx++;
+      }
+      return cIdx + (rem / Math.max(1, colPx[cIdx]));
+    }
+
+    function addFrameImage(ph, startColIdx, endColIdx, rowIdx, isPair, pairIndex) {
       if (!ph || !ph.dataUrl) return;
       const imgId = wb.addImage({ base64: stripBase64(ph.dataUrl), extension: "jpeg" });
-      const maxW = isPair ? 142 : 290;
-      const maxH = 180;
-      const dims = fitDims(ph.width, ph.height, maxW, maxH);
-      const xOff = isPair ? (pairIndex === 0 ? 0.12 : 2.65) : 0.15;
-      ws.addImage(imgId, {
-        tl: { col: colOffset + xOff, row: rowIdx - 0.94 },
-        ext: dims
-      });
+      const totalW = spanPx(startColIdx, endColIdx);
+      const padX = 12;
+      const padY = 12;
+      const availH = Math.max(40, rowPx - padY * 2);
+
+      if (isPair) {
+        const gapPx = 10;
+        const slotW = Math.max(40, Math.floor((totalW - padX * 2 - gapPx) / 2));
+        const dims = fitDims(ph.width, ph.height, slotW, availH);
+        const slotStartPx = padX + pairIndex * (slotW + gapPx);
+        const xPx = slotStartPx + Math.max(0, Math.floor((slotW - dims.width) / 2));
+        const yPx = padY + Math.max(0, Math.floor((availH - dims.height) / 2));
+        ws.addImage(imgId, {
+          tl: { col: pxToColOffset(startColIdx, xPx), row: (rowIdx - 1) + (yPx / rowPx) },
+          ext: dims
+        });
+      } else {
+        const availW = Math.max(50, totalW - padX * 2);
+        const dims = fitDims(ph.width, ph.height, availW, availH);
+        const xPx = padX + Math.max(0, Math.floor((availW - dims.width) / 2));
+        const yPx = padY + Math.max(0, Math.floor((availH - dims.height) / 2));
+        ws.addImage(imgId, {
+          tl: { col: pxToColOffset(startColIdx, xPx), row: (rowIdx - 1) + (yPx / rowPx) },
+          ext: dims
+        });
+      }
     }
 
     for (let i = 0; frames.length > i; i += 2) {
       const L = frames[i];
       const R = frames[i + 1] || null;
-      ws.getRow(row).height = 148;
+      ws.getRow(row).height = rowPt;
       ws.mergeCells(`A${row}:E${row}`);
       ws.mergeCells(`G${row}:L${row}`);
       paint(row, 1, row, 5);
@@ -2192,18 +2252,18 @@
 
       if (L) {
         if (L.photos.length === 2) {
-          addFrameImage(L.photos[0], 0, row, true, 0);
-          addFrameImage(L.photos[1], 0, row, true, 1);
+          addFrameImage(L.photos[0], 0, 4, row, true, 0);
+          addFrameImage(L.photos[1], 0, 4, row, true, 1);
         } else {
-          addFrameImage(L.photos[0], 0, row, false, 0);
+          addFrameImage(L.photos[0], 0, 4, row, false, 0);
         }
       }
       if (R) {
         if (R.photos.length === 2) {
-          addFrameImage(R.photos[0], 6, row, true, 0);
-          addFrameImage(R.photos[1], 6, row, true, 1);
+          addFrameImage(R.photos[0], 6, 11, row, true, 0);
+          addFrameImage(R.photos[1], 6, 11, row, true, 1);
         } else {
-          addFrameImage(R.photos[0], 6, row, false, 0);
+          addFrameImage(R.photos[0], 6, 11, row, false, 0);
         }
       }
 
