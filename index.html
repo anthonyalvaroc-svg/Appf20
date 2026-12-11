@@ -510,7 +510,7 @@
       padding: 3px 6px;
       pointer-events: none;
       font-family: Arial, sans-serif;
-      font-size: 9px;
+      font-size: 8.5px;
       line-height: 1.25;
       font-weight: 700;
       color: #FDE047;
@@ -784,82 +784,53 @@
 </div>
 
 <script>
-  function buildAtpLogoDataUrl() {
-    const c = document.createElement("canvas");
-    c.width = 420;
-    c.height = 175;
-    const ctx = c.getContext("2d");
+  let LOGO_B64 = "";
 
-    ctx.fillStyle = "#FFFFFF";
-    ctx.fillRect(0, 0, c.width, c.height);
+  function initAtpLogoDataUrl() {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="1280" height="480">
+      <rect width="640" height="240" fill="#FFFFFF"/>
+      <g fill="none" stroke="#C81E2B" stroke-linecap="round" stroke-width="7.5">
+        <path d="M 192 52 A 22 22 0 0 1 236 52"/>
+        <path d="M 178 39 A 41 41 0 0 1 250 39"/>
+        <path d="M 164 26 A 60 60 0 0 1 264 26"/>
+      </g>
+      <text x="32" y="148" fill="#595959" font-family="Arial, Helvetica, sans-serif" font-style="italic" font-size="146" font-weight="400">a</text>
+      <g fill="#C81E2B">
+        <path d="M 198 62 L 222 62 L 214 86 L 242 86 L 236 102 L 209 102 L 198 134 C 195 141 199 144 206 144 L 220 144 L 215 157 L 194 157 C 178 157 173 147 178 132 L 188 102 L 171 102 L 176 86 L 193 86 Z"/>
+      </g>
+      <g fill="#595959">
+        <text x="236" y="148" font-family="Arial, Helvetica, sans-serif" font-style="italic" font-size="146" font-weight="400">p</text>
+        <path d="M 250 143 L 270 143 L 256 184 L 236 184 Z"/>
+        <text x="326" y="152" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700">TM</text>
+      </g>
+      <text x="36" y="196" fill="#4D4D4D" font-family="Arial, Helvetica, sans-serif" font-style="italic" font-size="22" font-weight="600">ANDEAN</text>
+      <text x="36" y="222" fill="#4D4D4D" font-family="Arial, Helvetica, sans-serif" font-style="italic" font-size="22" font-weight="600">TELECOM PARTNERS</text>
+      <line x1="296" y1="176" x2="296" y2="226" stroke="#4D4D4D" stroke-width="2.5"/>
+      <text x="314" y="196" fill="#C81E2B" font-family="Arial, Helvetica, sans-serif" font-style="italic" font-size="22" font-weight="700">DIGITAL</text>
+      <text x="314" y="222" fill="#C81E2B" font-family="Arial, Helvetica, sans-serif" font-style="italic" font-size="22" font-weight="700">INFRASTRUCTURE</text>
+    </svg>`;
 
-    const red = "#C81E2B";
-    const gray = "#595959";
-
-    // Arcos rojos superiores centrados sobre la 't'
-    const arcX = 162;
-    const arcY = 44;
-    ctx.strokeStyle = red;
-    ctx.lineCap = "round";
-    [13, 22, 31].forEach((r, idx) => {
-      ctx.lineWidth = 4.2 - idx * 0.35;
-      ctx.beginPath();
-      ctx.arc(arcX, arcY, r, Math.PI * 1.18, Math.PI * 1.82);
-      ctx.stroke();
+    return new Promise((resolve) => {
+      const img = new Image();
+      const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = 640;
+        c.height = 240;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL("image/png"));
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve("");
+      };
+      img.src = url;
     });
-
-    // 'a' geométrica limpia (sin estirar)
-    ctx.fillStyle = gray;
-    ctx.font = "400 94px 'Segoe UI', Arial, sans-serif";
-    ctx.textBaseline = "alphabetic";
-    ctx.fillText("a", 34, 106);
-
-    // 't' roja proporcional
-    ctx.fillStyle = red;
-    ctx.fillRect(156, 48, 12, 60);
-    ctx.fillRect(138, 63, 46, 10);
-    ctx.beginPath();
-    ctx.moveTo(156, 102);
-    ctx.lineTo(182, 102);
-    ctx.lineTo(179, 110);
-    ctx.lineTo(156, 110);
-    ctx.closePath();
-    ctx.fill();
-
-    // 'p' proporcional con trazo inferior extendido
-    ctx.fillStyle = gray;
-    ctx.font = "400 94px 'Segoe UI', Arial, sans-serif";
-    ctx.fillText("p", 188, 106);
-    ctx.fillRect(190, 98, 11, 34);
-
-    // Subíndice TM
-    ctx.font = "700 12px Arial, sans-serif";
-    ctx.fillText("TM", 244, 112);
-
-    // Texto inferior izquierdo: ANDEAN TELECOM PARTNERS
-    ctx.fillStyle = gray;
-    ctx.font = "italic 600 14px Arial, sans-serif";
-    ctx.fillText("ANDEAN", 36, 145);
-    ctx.fillText("TELECOM PARTNERS", 36, 163);
-
-    // Separador vertical
-    ctx.strokeStyle = gray;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(214, 132);
-    ctx.lineTo(214, 165);
-    ctx.stroke();
-
-    // Texto inferior derecho: DIGITAL INFRASTRUCTURE
-    ctx.fillStyle = red;
-    ctx.font = "italic 700 14px Arial, sans-serif";
-    ctx.fillText("DIGITAL", 226, 145);
-    ctx.fillText("INFRASTRUCTURE", 226, 163);
-
-    return c.toDataURL("image/png");
   }
 
-  const LOGO_B64 = buildAtpLogoDataUrl();
   const PROV_DEFAULT = {
     colaborador: "CHELIRETTI",
     correoColaborador: "Anthony@cheliretti.com",
@@ -986,25 +957,25 @@
   function getWatermarkLines(stamp) {
     const site = (document.getElementById("nombreSitio").value || "SITIO").toUpperCase().trim();
     const cod = (document.getElementById("codigoSiterra").value || "").toUpperCase().trim();
+    const siteLine = site + (cod ? " (" + cod + ")" : "");
     const coords = extractCoordsNumbers();
-
     const dist = (document.getElementById("distrito").value || "").toUpperCase().trim();
     const prov = (document.getElementById("provincia").value || "").toUpperCase().trim();
-    const lugar = [dist, prov].filter(Boolean).join(", ");
+    const lugarLine = [dist, prov].filter(Boolean).join(", ");
+    const depLine = (document.getElementById("departamento").value || "").toUpperCase().trim();
 
-    const line1 = stamp + (cod ? " | " + cod : "") + (site ? " | " + site : "");
-    const line2 = [coords, lugar].filter(Boolean).join(" | ");
-    return { line1, line2 };
+    return [siteLine, stamp, coords, lugarLine, depLine].filter(Boolean);
   }
 
   function updateLiveWatermarkPreview() {
     const el = document.getElementById("liveWatermarkOverlay");
     if (!el) return;
-    const { line1, line2 } = getWatermarkLines(getCurrentStampText());
-    el.innerHTML = esc(line1) + (line2 ? "<br>" + esc(line2) : "");
+    const lines = getWatermarkLines(getCurrentStampText());
+    el.innerHTML = lines.map(l => esc(l)).join("<br>");
   }
 
-  function init() {
+  async function init() {
+    LOGO_B64 = await initAtpLogoDataUrl();
     const t = todayISO();
     document.getElementById("fechaAsignacion").value = t;
     document.getElementById("fechaInicio").value = t;
@@ -1605,7 +1576,8 @@
 
   function renderWatermarkOnCanvas(ctx, w, h, stamp) {
     const fs = Math.max(10, Math.round(w * 0.0135));
-    const { line1, line2 } = getWatermarkLines(stamp);
+    const lines = getWatermarkLines(stamp);
+    if (!lines.length) return;
 
     ctx.save();
     ctx.font = "bold " + fs + "px Arial, sans-serif";
@@ -1616,14 +1588,13 @@
     const marginY = Math.max(10, Math.round(h * 0.016));
     const lineH = Math.round(fs * 1.25);
 
-    const w1 = ctx.measureText(line1).width;
-    const w2 = line2 ? ctx.measureText(line2).width : 0;
-    const boxW = Math.max(w1, w2) + Math.round(fs * 0.75);
-    const boxH = (line2 ? lineH * 2 : lineH) + Math.round(fs * 0.42);
+    const maxLineW = Math.max(...lines.map(l => ctx.measureText(l).width));
+    const boxW = maxLineW + Math.round(fs * 0.75);
+    const boxH = lines.length * lineH + Math.round(fs * 0.42);
     const boxX = w - marginX - boxW + Math.round(fs * 0.38);
     const boxY = h - marginY - boxH + Math.round(fs * 0.24);
 
-    ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
     ctx.fillRect(boxX, boxY, boxW, boxH);
 
     ctx.lineJoin = "round";
@@ -1631,16 +1602,11 @@
     ctx.strokeStyle = "rgba(0, 0, 0, 0.85)";
     ctx.fillStyle = "#FDE047";
 
-    const yBottom = h - marginY;
-    if (line2) {
-      ctx.strokeText(line2, w - marginX, yBottom);
-      ctx.fillText(line2, w - marginX, yBottom);
-      ctx.strokeText(line1, w - marginX, yBottom - lineH);
-      ctx.fillText(line1, w - marginX, yBottom - lineH);
-    } else {
-      ctx.strokeText(line1, w - marginX, yBottom);
-      ctx.fillText(line1, w - marginX, yBottom);
-    }
+    lines.forEach((line, idx) => {
+      const y = h - marginY - (lines.length - 1 - idx) * lineH;
+      ctx.strokeText(line, w - marginX, y);
+      ctx.fillText(line, w - marginX, y);
+    });
     ctx.restore();
   }
 
@@ -1679,8 +1645,9 @@
     const ts = now.getTime();
     const dateStr = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
     const timeStr = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    const secStr = String(now.getSeconds()).padStart(2, "0");
 
-    renderWatermarkOnCanvas(ctx, w, h, dateStr + " " + timeStr);
+    renderWatermarkOnCanvas(ctx, w, h, `${dateStr} ${timeStr}:${secStr}`);
     const dataUrl = c.toDataURL("image/jpeg", 0.85);
 
     appendStampedPhoto(dataUrl, w, h, ts, dateStr, timeStr, burstState.blockKey, burstState.subIndex, burstState.phase);
@@ -1703,7 +1670,8 @@
       const dt = new Date(ts);
       const dateStr = dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
       const timeStr = String(dt.getHours()).padStart(2, "0") + ":" + String(dt.getMinutes()).padStart(2, "0");
-      const stamped = await stampImg(f, dateStr + " " + timeStr);
+      const secStr = String(dt.getSeconds()).padStart(2, "0");
+      const stamped = await stampImg(f, `${dateStr} ${timeStr}:${secStr}`);
       if (!stamped) { skipped++; continue; }
       appendStampedPhoto(stamped.dataUrl, stamped.width, stamped.height, ts, dateStr, timeStr, blockKey, subIndex, phase);
     }
@@ -1888,7 +1856,9 @@
       }
     }
 
-    const logoTag = '<img src="' + LOGO_B64 + '" alt="ATP" style="height:46px; width:auto; max-width:126px; object-fit:contain;" />';
+    const logoTag = LOGO_B64
+      ? '<img src="' + LOGO_B64 + '" alt="ATP" style="height:46px; width:auto; max-width:136px; object-fit:contain;" />'
+      : '<span style="font-weight:900; color:#C81E2B;">ATP</span>';
 
     document.getElementById("f20Paper").innerHTML =
       '<table class="f20-tbl">' +
@@ -2008,8 +1978,8 @@
 
     if (LOGO_B64) {
       const lid = wb.addImage({ base64: stripBase64(LOGO_B64), extension: "png" });
-      const logoDims = fitDims(420, 175, 118, 48);
-      ws.addImage(lid, { tl: { col: 0.3, row: 1.08 }, ext: logoDims });
+      const logoDims = fitDims(640, 240, 128, 48);
+      ws.addImage(lid, { tl: { col: 0.25, row: 1.08 }, ext: logoDims });
     }
 
     let row = 3;
